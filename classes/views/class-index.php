@@ -139,7 +139,7 @@ class Index extends Base
             ]);
             WP_Components\Build::atom('terms', $filter_args);
         }
-        
+
         // Retrieve our properties for the posts
         if (!isset($this->layout)) {
             $this->get_properties();
@@ -222,7 +222,7 @@ class Index extends Base
                 ]
             ];
 
-            // Disables the avatar bu default
+            // Disables the avatar by default
             if (!$this->layout['content_meta_avatar']) {
                 $args['post_properties']['header_atoms']['author']['properties']['avatar'] = false;
             }
