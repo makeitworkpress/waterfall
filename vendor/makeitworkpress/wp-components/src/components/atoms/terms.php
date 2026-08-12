@@ -22,7 +22,7 @@ if( ! $atom['terms'] ) {
 }
 
 // Return if we do not have a video
-if( ! $atom['terms'] ) {
+if( ! $atom['terms'] || is_wp_error($atom['terms']) ) {
     return;
 }
 
