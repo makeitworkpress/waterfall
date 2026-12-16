@@ -212,8 +212,8 @@ $options = [
                         [
                             'columns'       => 'fourth',
                             'id'            => 'dashicon',
-                            'title'         => __('Post Type Dashicon (Optional)', 'wfr'),
-                            'description'   => __('https://developer.wordpress.org/resource/dashicons/', 'wfr'),
+                            'title'         => __('Post Type Dashicon (Optional)', 'waterfall'),
+                            'description'   => __('https://developer.wordpress.org/resource/dashicons/', 'waterfall'),
                             'type'          => 'input',
                         ],
                     ]
@@ -258,8 +258,8 @@ $options = [
                         [
                             'columns'       => 'fifth',
                             'id'            => 'hierarchical',
-                            'title'         => __('Hierarchical', 'wfr'),
-                            'description'   => __('Taxonomy can have children.', 'wfr'),
+                            'title'         => __('Hierarchical', 'waterfall'),
+                            'description'   => __('Taxonomy can have children.', 'waterfall'),
                             'single'        => true,
                             'type'          => 'checkbox',
                             'options'       => [

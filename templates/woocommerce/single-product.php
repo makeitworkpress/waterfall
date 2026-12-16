@@ -15,8 +15,9 @@ if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_
 
         <?php do_action('waterfall_before_product_breadcrumbs'); ?> 
 
-        <?php if( $wf_product->breadcrumbs() ) { ?>
-            <div class="components-container"><?php echo $wf_product->breadcrumbs(); ?></div>
+        <?php $wf_breadcrumbs = $wf_product->breadcrumbs(); ?>
+        <?php if( $wf_breadcrumbs ) { ?>
+            <div class="components-container"><?php echo $wf_breadcrumbs; ?></div>
         <?php } ?>
 
         <?php do_action('waterfall_before_product_content_container'); ?> 

@@ -1,7 +1,9 @@
 /**
  * Custom JS for the WaterFall theme
  */
-var Waterfall = {
+import { initLightbox } from './lightbox.js';
+
+var Waterfall = window.Waterfall = {
 
     init: function () {
         this.lightbox();
@@ -10,11 +12,7 @@ var Waterfall = {
 
     // Set-up the lightbox
     lightbox: function () {
-
-        if( typeof swipebox === 'function' ) {
-            jQuery('.waterfall-lightbox').not('.elementor-element').find('a[href$=".png"], a[href$=".gif"], a[href$=".jpg"], a[href$=".svg"], a[href$=".webp"]').swipebox();
-        }
-
+        initLightbox();
     },
 
     // Fixes height bug for gallery images inside a slider
@@ -28,7 +26,7 @@ var Waterfall = {
             
             setTimeout( function() {
 
-                maxHeight = Array.prototype.map.call(slides, function(n) {
+                var maxHeight = Array.prototype.map.call(slides, function(n) {
                     if( n.clientHeight != n.clientWidth ) {
                         return n.clientHeight;
                     }
@@ -36,7 +34,12 @@ var Waterfall = {
                     return n != null;
                 }).reduce( function(a, b) {
                     return Math.max(a, b);
-                });
+                }, 0);
+
+                // All slides are square
+                if( ! maxHeight ) {
+                    return;
+                }
 
                 slider.find('.flex-viewport').css( {'maxHeight' : maxHeight + 'px' } );
 
@@ -47,6 +50,6 @@ var Waterfall = {
     }
 };
 
-jQuery(document).ready(
-    Waterfall.init()
-);
+jQuery(document).ready( function() {
+    Waterfall.init();
+} );

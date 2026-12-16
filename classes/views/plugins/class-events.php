@@ -23,7 +23,7 @@ class Events extends \Views\Base {
     public function content() {
 
         // Displays regular content if we're using Elementor
-        if( is_singular('tribe_events') && class_exists('Elementor\Plugin') && Elementor\Plugin::$instance->db->is_built_with_elementor( get_the_id() ) ) {
+        if( is_singular('tribe_events') && $this->is_built_with_elementor() ) {
             
             echo apply_filters('the_content', '');
 
@@ -31,6 +31,23 @@ class Events extends \Views\Base {
         } elseif( class_exists('Tribe\Events\Views\V2\Template_Bootstrap') ) {
             echo tribe( Template_Bootstrap::class )->get_view_html(); 
         }
+
+    }
+
+    /**
+     * Checks whether the current event is built with Elementor
+     * 
+     * @return bool
+     */
+    private function is_built_with_elementor() {
+
+        if( ! class_exists('Elementor\Plugin') || empty(Elementor\Plugin::$instance->documents) ) {
+            return false;
+        }
+
+        $document = Elementor\Plugin::$instance->documents->get( get_the_ID() );
+
+        return $document && $document->is_built_with_elementor();
 
     }
 

@@ -130,6 +130,11 @@ class Index extends Base
     public function posts()
     {
 
+        // Retrieve our properties for the posts. These are not loaded yet if the header is disabled.
+        if (!isset($this->layout)) {
+            $this->get_properties();
+        }
+
         // Adds the filter for the given posts
         if ($this->layout['content_filter'] && $this->layout['content_filter'] !== 'none') {
             $filter_args = apply_filters('waterfall_archive_filter_args', [
@@ -138,11 +143,6 @@ class Index extends Base
                 'seperator'     => ''
             ]);
             WP_Components\Build::atom('terms', $filter_args);
-        }
-
-        // Retrieve our properties for the posts
-        if (!isset($this->layout)) {
-            $this->get_properties();
         }
 
         // Retrieve our global query.
@@ -158,8 +158,8 @@ class Index extends Base
 
         // Settings to determina what Microdata to show
         $type        = str_replace('_archive', '', $this->type);
-        $blog_types  = apply_filters('waterfall_blog_scheme_post_types', ['post']);
-        $no_schema   = $this->options['scheme_post_types_disable'] ? $this->options['scheme_post_types_disable'] : [];
+        $blog_types  = apply_filters('waterfall_blog_schema_post_types', ['post']);
+        $no_schema   = !empty($this->options['scheme_post_types_disable']) ? (array) $this->options['scheme_post_types_disable'] : [];
 
         $args = apply_filters('waterfall_archive_posts_args', [
             'attributes'        => [

@@ -123,6 +123,45 @@ class Waterfall
             "waterfall",
             apply_filters("waterfall_language_path", $path),
         );
+
+        $this->load_early_translations();
+    }
+
+    /**
+     * Our configurations are translated before after_setup_theme, as child themes and plugins adapt them from that moment.
+     * WordPress gives a notice if translations are loaded just-in-time that early, so the same file is loaded explicitly here.
+     */
+    private function load_early_translations()
+    {
+        global $l10n, $wp_textdomain_registry;
+
+        if (
+            is_textdomain_loaded("waterfall") ||
+            !is_object($wp_textdomain_registry) ||
+            !method_exists($wp_textdomain_registry, "get")
+        ) {
+            return;
+        }
+
+        $locale = determine_locale();
+        $path = $wp_textdomain_registry->get("waterfall", $locale);
+
+        if ($path) {
+            // Files in the general languages directory of WordPress are prefixed with the domain
+            $in_theme =
+                strpos($path, trailingslashit(get_template_directory())) === 0 ||
+                strpos($path, trailingslashit(get_stylesheet_directory())) === 0;
+            $file = $path . ($in_theme ? "" : "waterfall-") . $locale . ".mo";
+
+            if (load_textdomain("waterfall", $file, $locale)) {
+                return;
+            }
+        }
+
+        // There is no translation for this locale. WordPress sets the same value after a failed just-in-time load.
+        if (!isset($l10n["waterfall"])) {
+            $l10n["waterfall"] = new NOOP_Translations();
+        }
     }
 
     /**
@@ -236,16 +275,19 @@ class Waterfall
         add_action(
             "customize_register",
             function ($wp_customize) {
-                $wp_customize->get_section("background_image")->title = __(
-                    "Background",
-                    "waterfall",
-                );
-                $wp_customize->get_section("background_image")->priority = 110;
-                $wp_customize->get_section("static_front_page")->title = __(
-                    "General",
-                    "waterfall",
-                );
-                $wp_customize->get_section("static_front_page")->priority = 1;
+                // These sections may be removed by plugins or child themes
+                $background = $wp_customize->get_section("background_image");
+                if ($background) {
+                    $background->title = __("Background", "waterfall");
+                    $background->priority = 110;
+                }
+
+                $front_page = $wp_customize->get_section("static_front_page");
+                if ($front_page) {
+                    $front_page->title = __("General", "waterfall");
+                    $front_page->priority = 1;
+                }
+
                 $wp_customize->remove_section("colors");
             },
             20,
@@ -294,7 +336,8 @@ class Waterfall
                 $updated_layout_ids,
             );
 
-            if ($original_layout_values) {
+            // Without any original values there is nothing to transfer
+            if (array_filter($original_layout_values)) {
                 $customizer_values = wf_get_data("layout");
 
                 foreach ($original_layout_values as $key => $value) {
@@ -331,11 +374,16 @@ class Waterfall
 
             if ($posts) {
                 foreach ($posts as $post_id) {
-                    $waterfall_meta = (array) get_post_meta(
+                    $waterfall_meta = get_post_meta(
                         $post_id,
                         "waterfall_meta",
                         true,
                     );
+
+                    // Posts without meta do not need to be converted
+                    if (!is_array($waterfall_meta) || !$waterfall_meta) {
+                        continue;
+                    }
 
                     foreach ($updated_meta_array as $key => $subkey) {
                         if (isset($waterfall_meta[$key][$subkey])) {
@@ -351,11 +399,14 @@ class Waterfall
                     );
 
                     if (did_action("elementor/loaded")) {
-                        $elementor_page_meta = (array) get_post_meta(
+                        $elementor_page_meta = get_post_meta(
                             $post_id,
                             "_elementor_page_settings",
                             true,
                         );
+                        $elementor_page_meta = is_array($elementor_page_meta)
+                            ? $elementor_page_meta
+                            : [];
                         foreach ($waterfall_meta as $meta_key => $meta_value) {
                             if (
                                 !in_array(

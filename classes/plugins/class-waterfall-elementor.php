@@ -34,7 +34,7 @@ class Waterfall_Elementor extends Waterfall_Base {
     public function initialize() {
 
         // Passed on from the inherited parent class
-        $this->widgets = $this->options['elementor'];
+        $this->widgets = isset($this->options['elementor']) ? $this->options['elementor'] : [];
 
         // Set our shared meta fields
         $this->set_shared_meta();
@@ -56,7 +56,7 @@ class Waterfall_Elementor extends Waterfall_Base {
         // Extra actions if we have widgets
         if( $this->widgets ) {
             $this->actions[] = ['elementor/elements/categories_registered', 'register_widget_categories'];
-            $this->actions[] = ['elementor/widgets/widgets_registered', 'register_widgets'];   
+            $this->actions[] = ['elementor/widgets/register', 'register_widgets'];   
         }
 
     }
@@ -88,13 +88,13 @@ class Waterfall_Elementor extends Waterfall_Base {
         $fields = isset($this->options['options']['post_meta']['fields']['sections']['layout']['fields']) && $this->options['options']['post_meta']['fields']['sections']['layout']['fields'] ? $this->options['options']['post_meta']['fields']['sections']['layout']['fields'] : [];
 
         foreach($fields as $field ) {
-            if( ! in_array($field['id'], $meta) ) {
+            if( ! isset($field['id']) || ! in_array($field['id'], $meta) ) {
                 continue;
             }
 
             $this->shared_meta[$field['id']] = [
-                'label' => $field['title'],
-                'description' => $field['description']
+                'label' => isset($field['title']) ? $field['title'] : '',
+                'description' => isset($field['description']) ? $field['description'] : ''
             ];
         }
     }   
@@ -152,12 +152,17 @@ class Waterfall_Elementor extends Waterfall_Base {
      */
     public function save_page_settings_meta($post_id, $origin, $target) {
 
-        // This can only be executed with the right capabilities
-        if( ! current_user_can('edit_posts') || ! current_user_can('edit_pages') ) {
+        // The shared fields are only known in the admin. Without these, there is nothing to switch.
+        if( ! $this->shared_meta ) {
+            return;
+        }
+
+        // This can only be executed with the right capabilities for this specific post
+        if( ! current_user_can('edit_post', $post_id) ) {
             return;
         }  
         
-        $origin_post_meta = (array) maybe_unserialize( get_post_meta($post_id, $origin, true) );
+        $origin_post_meta = $this->get_meta_array($post_id, $origin);
         $updated_meta = [];
 
         foreach( $this->shared_meta as $meta_key => $values ) {
@@ -168,12 +173,32 @@ class Waterfall_Elementor extends Waterfall_Base {
             }
         }
         
-        $target_meta = (array) maybe_unserialize( get_post_meta($post_id, $target, true) );
+        $target_meta = $this->get_meta_array($post_id, $target);
         foreach($updated_meta as $key => $value) {
             $target_meta[$key] = $value;   
         }
 
         update_post_meta($post_id, $target, $target_meta);        
+
+    }
+
+    /**
+     * Retrieves post meta as an array. Supports meta that has been serialized twice, but never unserializes objects:
+     * the meta can be altered by anyone who can edit the post, so this would allow PHP object injection.
+     * 
+     * @param int $post_id The post id to get the meta for
+     * @param string $key The meta key
+     * @return array The meta values, empty if there are none
+     */
+    private function get_meta_array($post_id, $key) {
+
+        $meta = get_post_meta($post_id, $key, true);
+
+        if( is_string($meta) && is_serialized($meta) ) {
+            $meta = @unserialize( trim($meta), ['allowed_classes' => false] );
+        }
+
+        return is_array($meta) ? $meta : [];
 
     }
 
@@ -238,7 +263,12 @@ class Waterfall_Elementor extends Waterfall_Base {
      * @param String $template The template being included
      * @return String $template The string to the template file returned
      */
-    public function load_header_footer(string $template) {
+    public function load_header_footer($template) {
+
+        // Other plugins may return an empty template
+        if( ! is_string($template) ) {
+            return $template;
+        }
 
         /**
          * We need to overwrite the elementor basic template display with our own, so the correct

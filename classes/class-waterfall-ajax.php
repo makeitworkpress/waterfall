@@ -92,10 +92,15 @@ class Waterfall_Ajax {
      */
     public function sync_multisite_options() {
 
-        wp_verify_nonce( 'wp-custom-fields', $_POST['action'] );
+        check_ajax_referer( 'wp-custom-fields', 'nonce' );
 
         if( ! is_multisite() ) {
             wp_send_json_error( __('This site is not a multisite!', 'waterfall') );
+        }
+
+        // This overwrites the settings of other sites, hence only network administrators are allowed to do so
+        if( ! current_user_can('manage_network_options') ) {
+            wp_send_json_error( __('You are not allowed to synchronize the settings for this network.', 'waterfall') );
         }
 
         // We are syncing
@@ -103,7 +108,7 @@ class Waterfall_Ajax {
  
         $current        = get_current_blog_id();
         $current_theme  = get_option( 'stylesheet' );
-        $sites          = get_sites( ['fields' => 'ids'] );
+        $sites          = get_sites( ['fields' => 'ids', 'number' => 0] ); // Without a number, only the first 100 sites are returned
 
         $customizer     = get_option( 'theme_mods_' . $current_theme );
         $options        = get_option( 'waterfall_options' );

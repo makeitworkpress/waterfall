@@ -1431,7 +1431,7 @@ msgstr "Header tekstuitlijning"
 #: configurations/postmeta.php:62
 msgid "Header Transparency"
 msgstr ""
-"Header transparantie\n"
+"Header transparantie"
 
 #: configurations/customizer/bbpress.php:53
 #: configurations/customizer/layout.php:98
@@ -1761,7 +1761,7 @@ msgid ""
 "using page-builders."
 msgstr ""
 "Maakt de hoofdinhoud de volle breedte, zonder marges en zijbalken. Handig "
-"bij gebruik van paginabouwers.\n"
+"bij gebruik van paginabouwers."
 
 #: configurations/customizer/layout.php:50
 msgid "Maximum Width of Boxed Layout"

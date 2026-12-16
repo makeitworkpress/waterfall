@@ -97,10 +97,15 @@ class Enqueue {
     private function examine(): void {
         
         foreach( $this->assets as $asset ) {
+
+            // Each asset should be an array with a handle
+            if( ! is_array($asset) || empty($asset['handle']) || ! is_string($asset['handle']) ) {
+                continue;
+            }
             
             // Default values for each of the assets
             $defaults = array(
-                'action'    => 'enqueue',   // The default action. Accepts enqueue, dequeue and register.
+                'action'    => 'enqueue',   // The default action. Accepts enqueue, dequeue, register and deregister.
                 'context'   => '',          // The context, in other words where to enqueue. Accepts admin, both and login. Defaults to front-end.
                 'deps'      => array(),     // Dependencies for the script.
                 'bare'      => false,       // If we only need to enqueue the script or style without any arguments (a bare action)
@@ -110,23 +115,34 @@ class Enqueue {
                 'localize'  => array(),     // If we need to add localized variables to our script
                 'media'     => 'all',       // The media for which the style is
                 'name'      => '',          // The object name that is used for localizing scripts
+                'src'       => '',          // The source of the script or style. Not required for dequeueing or deregistering.
                 'type'      => '',          // Enfore type of style or script. The script automatically looks to the suffix, but some sources do not have a .js or.css suffix.
                 'ver'       => false        // Whether to include the version or not
             );
             
             $asset  = wp_parse_args($asset, $defaults); // Parse arguments
-            $type   = substr($asset['src'], -2, 2);     // Check if we have a .js extension. A little bit dirty, but it works.
             
-            // Determine the type and action based upon their type.
+            // Determine the type based upon the extension of the source, unless it is enforced
             if( ! $asset['type'] || ! in_array( $asset['type'], ['script', 'style'] ) ) {
-                $asset['type']  = $type == 'js' ? 'script' : 'style';
+                $asset['type']  = $this->is_script_source($asset['src']) ? 'script' : 'style';
             }
+
+            // Only the actions supported by WordPress for scripts and styles can be used
+            if( ! in_array( $asset['action'], ['enqueue', 'dequeue', 'register', 'deregister'], true ) ) {
+                $this->doing_it_wrong( sprintf( 'The action "%s" for the asset "%s" is not supported. Use enqueue, dequeue, register or deregister.', $asset['action'], $asset['handle'] ) );
+                continue;
+            }
+
             $asset['function']  = 'wp_' . $asset['action'] . '_' . $asset['type'];
-            $asset['mix']       = $type == 'js' ? $asset['in_footer'] : $asset['media'];
+            $asset['mix']       = $asset['type'] == 'script' ? $asset['in_footer'] : $asset['media'];
                 
-            // Add the assets to their context
+            // Add the assets to their context. Assets for both contexts are added to the front-end and the admin.
             if( $asset['context'] == 'admin' || $asset['context'] == 'both' ) {
                 $this->admin_assets[]   = $asset;      
+
+                if( $asset['context'] == 'both' ) {
+                    $this->front_assets[] = $asset;
+                }
             } elseif( $asset['context'] == 'block-editor' ) {
                 $this->block_editor_assets[] = $asset;
             } elseif( $asset['context'] == 'block-assets' ) {
@@ -148,18 +164,13 @@ class Enqueue {
         
         foreach( $this->front_assets as $asset ) {
             
-            // Set actions
-            $include = is_array($asset['include']) ? $asset['include'][0] : $asset['include']; 
-
             // If we are not on a page where it should be included
-            if( $include && ! call_user_func_array($include, array( isset($asset['include'][1]) ? $asset['include'][1] : '' )) ) {
+            if( $asset['include'] && ! $this->is_conditional_met($asset['include'], $asset['context'] == 'both' ? false : null) ) {
                 continue;
             }
             
-            $exclude = is_array($asset['exclude']) ? $asset['exclude'][0] : $asset['exclude']; 
-            
             // If we are on a page where an asset should be excluded
-            if( $exclude && call_user_func_array($exclude, array( isset($asset['exclude'][1]) ? $asset['exclude'][1] : '' )) ) {
+            if( $asset['exclude'] && $this->is_conditional_met($asset['exclude'], false) ) {
                 continue;
             }             
             
@@ -173,17 +184,17 @@ class Enqueue {
      * 
      * @param string $hook The current admin screen we are viewing, such as index.php or edit.php
      */
-    public function enqueue_admin_assets( string $hook ): void {
+    public function enqueue_admin_assets( $hook = '' ): void {
         
         foreach( $this->admin_assets as $asset ) {
             
-            // If we are not on a page where it should be included
-            if( $asset['include'] && ! in_array($hook, $asset['include']) ) {
+            // If we are not on a page where it should be included. Accepts an array or a single string with admin page hooks.
+            if( $asset['include'] && ! in_array($hook, (array) $asset['include'], true) ) {
                 continue;
             }
             
             // If we are on a page where an asset should be excluded
-            if( $asset['exclude'] && in_array($hook, $asset['exclude']) ) {
+            if( $asset['exclude'] && in_array($hook, (array) $asset['exclude'], true) ) {
                 continue;
             }            
             
@@ -231,8 +242,8 @@ class Enqueue {
      */
     private function action(array $asset): void {
         
-        // Enqueing, registering and dequeing.
-        if( $asset['action'] == 'dequeue' || $asset['bare'] ) {
+        // Enqueing, registering and dequeing. Dequeueing and deregistering only requires the handle.
+        if( in_array($asset['action'], ['dequeue', 'deregister'], true) || $asset['bare'] ) {
             $asset['function']( $asset['handle'] );    
         } else {
             $asset['function']( $asset['handle'], $asset['src'], $asset['deps'], $asset['ver'], $asset['mix'] ); 
@@ -243,6 +254,64 @@ class Enqueue {
             wp_localize_script( $asset['handle'], $asset['name'], $asset['localize'] );    
         }
         
+    }
+
+    /**
+     * Checks if a source refers to a JavaScript file, based on the extension of its path (ignoring query strings and fragments)
+     *
+     * @param   mixed $src The source of the asset
+     * @return  bool  True if the source is a script
+     */
+    private function is_script_source( $src ): bool {
+
+        if( ! is_string($src) || ! $src ) {
+            return false;
+        }
+
+        $path = parse_url( $src, PHP_URL_PATH );
+        $path = is_string($path) ? $path : $src;
+
+        return (bool) preg_match( '/\.m?js$/i', $path );
+
+    }
+
+    /**
+     * Checks a front-end conditional, such as 'is_page' or ['is_page', 5]
+     *
+     * @param   mixed       $conditional    The conditional, as a function name or an array with the function name and its argument
+     * @param   bool|null   $fallback       The result for conditionals that are not callable (such as admin page hooks for assets in both contexts).
+     *                                      If null, an invalid conditional is reported and considered as not met.
+     * @return  bool        True if the conditional is met
+     */
+    private function is_conditional_met( $conditional, $fallback = null ): bool {
+
+        $callback   = is_array($conditional) ? reset($conditional) : $conditional;
+        $argument   = is_array($conditional) && isset($conditional[1]) ? $conditional[1] : '';
+
+        if( ! is_string($callback) || ! is_callable($callback) ) {
+
+            if( $fallback === null ) {
+                $this->doing_it_wrong( 'The include or exclude conditional for a front-end asset should be a callable function, such as is_page.' );
+                return false;
+            }
+
+            return $fallback;
+
+        }
+
+        return (bool) call_user_func( $callback, $argument );
+
+    }
+
+    /**
+     * Notifies developers of a wrong usage, only displayed when WP_DEBUG is enabled
+     *
+     * @param string $message The message
+     */
+    private function doing_it_wrong( string $message ): void {
+        if( function_exists('_doing_it_wrong') ) {
+            _doing_it_wrong( esc_html(__CLASS__), esc_html($message), '' );
+        }
     }
 
 }

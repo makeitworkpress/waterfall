@@ -12,7 +12,7 @@ To use this class, you must include this class inside your theme, plugin, requir
 Initialize the configurations object and pass your configuration. Your configurations array or string may be the default configurations.
 
 ```php
-$configurations = new MakeitWorkPress/WP_Configurations/Config( string|array $configuration );
+$configurations = new MakeitWorkPress\WP_Config\Config( string|array $configuration );
 ``` 
 
 If a string is passed, it expects this string to be the filename of the file that returns an array with configurations. Thus, this file should return an array.
@@ -36,7 +36,7 @@ The parameter $type refers to the first level key of your original configuration
 The following example loads configurations directly from an array.
 
 ```php
-$configurations = new MakeitWorkPress/WP_Configurations/Config( [
+$configurations = new MakeitWorkPress\WP_Config\Config( [
     'options' => [
         'context' => 'admin'
         'fields'  => [
@@ -53,7 +53,7 @@ $configurations = new MakeitWorkPress/WP_Configurations/Config( [
 &nbsp;
 And this example loads the configurations from a file.
 ```php
-$configurations = new MakeitWorkPress/WP_Configurations/Config( 'home/app/appname/wp-content/themes/theme/config/settings.php' );
+$configurations = new MakeitWorkPress\WP_Config\Config( 'home/app/appname/wp-content/themes/theme/config/settings.php' );
 ``` 
 
 &nbsp;

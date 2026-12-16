@@ -152,7 +152,7 @@ class Breadcrumbs extends Elementor\Widget_Base {
 				'attributes'	=> ['class' => 'waterfall-breadcrumbs'],
 				'archive'       => $settings['archive'] ? true : false,
 				'home'        	=> $settings['home'] ? $settings['home'] : __('Home', 'waterfall'),
-				'seperator'     => $settings['seperator'] ? $settings['seperator'] : '&rsaquo'
+				'seperator'     => $settings['seperator'] ? $settings['seperator'] : '&rsaquo;'
 			]);
 		
 		}

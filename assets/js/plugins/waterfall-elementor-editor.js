@@ -18,7 +18,7 @@ window.addEventListener('elementor/init', function() {
   // Adds a global event listener, the easiest way with a DOM that's updated
   document.addEventListener('click', function(event) {
 
-    if( ! event.target.dataset.hasOwnProperty('setting') ) {
+    if( ! event.target.dataset || ! event.target.dataset.hasOwnProperty('setting') ) {
       return;
     }
 
@@ -27,10 +27,10 @@ window.addEventListener('elementor/init', function() {
     }    
 
     var key = event.target.dataset.setting,
-        preview = document.getElementById('elementor-preview-iframe');
-        targetElement = preview.contentWindow.document.querySelector(metaKeys[key]);
+        preview = document.getElementById('elementor-preview-iframe'),
+        targetElement = preview && preview.contentWindow ? preview.contentWindow.document.querySelector(metaKeys[key]) : null;
 
-    if( ! targetElement || targetElement.length < 1 ) {
+    if( ! targetElement ) {
       return;
     }
 
@@ -47,8 +47,6 @@ window.addEventListener('elementor/init', function() {
         targetElement.classList.remove('molecule-header-transparent');
       }
     } else {
-      console.log(event.target);
-      console.log(targetElement);
       if( event.target.checked ) {
         targetElement.classList.add('display-none');
       } else {

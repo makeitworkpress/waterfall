@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "553a2795c0c0760494455752fa02b962",
+    "content-hash": "1aed745f91d9acc8275047ad90aa3c74",
     "packages": [
         {
             "name": "makeitworkpress/wp-components",
@@ -12,16 +12,16 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-components.git",
-                "reference": "66c453763036521ce96da80b8ac3c72a8f57658f"
+                "reference": "8e3e65757f8de6db1ac8d64ac6a02d871fd1aa46"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-components/zipball/66c453763036521ce96da80b8ac3c72a8f57658f",
-                "reference": "66c453763036521ce96da80b8ac3c72a8f57658f",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-components/zipball/8e3e65757f8de6db1ac8d64ac6a02d871fd1aa46",
+                "reference": "8e3e65757f8de6db1ac8d64ac6a02d871fd1aa46",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.3"
+                "php": ">=8.0"
             },
             "default-branch": true,
             "type": "library",
@@ -46,7 +46,7 @@
                 "source": "https://github.com/makeitworkpress/wp-components/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-components/issues"
             },
-            "time": "2026-08-12T15:14:02+00:00"
+            "time": "2026-12-16T19:09:39+00:00"
         },
         {
             "name": "makeitworkpress/wp-config",
@@ -54,16 +54,16 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-config.git",
-                "reference": "91a3739cf7cb193994e333b7f62c5333b83b88ec"
+                "reference": "700befbd829144634de8cf990556fe61ced18f2e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-config/zipball/91a3739cf7cb193994e333b7f62c5333b83b88ec",
-                "reference": "91a3739cf7cb193994e333b7f62c5333b83b88ec",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-config/zipball/700befbd829144634de8cf990556fe61ced18f2e",
+                "reference": "700befbd829144634de8cf990556fe61ced18f2e",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.3"
+                "php": ">=7.1"
             },
             "default-branch": true,
             "type": "library",
@@ -88,7 +88,7 @@
                 "source": "https://github.com/makeitworkpress/wp-config/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-config/issues"
             },
-            "time": "2025-07-16T17:27:25+00:00"
+            "time": "2026-12-16T16:02:55+00:00"
         },
         {
             "name": "makeitworkpress/wp-custom-fields",
@@ -96,16 +96,16 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-custom-fields.git",
-                "reference": "901e56643b9fb2d71dadf7a826eccc13dfcc5a8b"
+                "reference": "caa3cf84adff8b66c22cfb562694b40b9dd6fe8a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-custom-fields/zipball/901e56643b9fb2d71dadf7a826eccc13dfcc5a8b",
-                "reference": "901e56643b9fb2d71dadf7a826eccc13dfcc5a8b",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-custom-fields/zipball/caa3cf84adff8b66c22cfb562694b40b9dd6fe8a",
+                "reference": "caa3cf84adff8b66c22cfb562694b40b9dd6fe8a",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.3"
+                "php": ">=7.1"
             },
             "default-branch": true,
             "type": "library",
@@ -120,8 +120,8 @@
             "authors": [
                 {
                     "name": "Make it WorkPress",
-                    "email": "michiel@makeitworkpress.com",
-                    "homepage": "https://www.makeitworkpress.com"
+                    "email": "hello@makeitwork.press",
+                    "homepage": "https://makeitwork.press"
                 }
             ],
             "description": "WP Custom Fields allows you to add custom fields easily to options pages, post, taxonomy and usermeta and customizer fields.",
@@ -130,7 +130,7 @@
                 "source": "https://github.com/makeitworkpress/wp-custom-fields/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-custom-fields/issues"
             },
-            "time": "2025-04-08T06:47:02+00:00"
+            "time": "2026-12-16T16:13:40+00:00"
         },
         {
             "name": "makeitworkpress/wp-enqueue",
@@ -138,16 +138,16 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-enqueue.git",
-                "reference": "93c29cb5329a43efb6a25903b5edc8e48d06960f"
+                "reference": "1748cf86ddb3f9910804b855121b24ad73f067d6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-enqueue/zipball/93c29cb5329a43efb6a25903b5edc8e48d06960f",
-                "reference": "93c29cb5329a43efb6a25903b5edc8e48d06960f",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-enqueue/zipball/1748cf86ddb3f9910804b855121b24ad73f067d6",
+                "reference": "1748cf86ddb3f9910804b855121b24ad73f067d6",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.3"
+                "php": ">=7.1"
             },
             "default-branch": true,
             "type": "library",
@@ -172,7 +172,7 @@
                 "source": "https://github.com/makeitworkpress/wp-enqueue/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-enqueue/issues"
             },
-            "time": "2025-07-16T17:27:29+00:00"
+            "time": "2026-12-16T16:03:58+00:00"
         },
         {
             "name": "makeitworkpress/wp-optimize",
@@ -180,16 +180,16 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-optimize.git",
-                "reference": "b86c595c5a2bf1a66e7f874ec0983ea088901a7d"
+                "reference": "a9836cb49fdb535f85797f54e0ba588f6fd9769b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-optimize/zipball/b86c595c5a2bf1a66e7f874ec0983ea088901a7d",
-                "reference": "b86c595c5a2bf1a66e7f874ec0983ea088901a7d",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-optimize/zipball/a9836cb49fdb535f85797f54e0ba588f6fd9769b",
+                "reference": "a9836cb49fdb535f85797f54e0ba588f6fd9769b",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.3"
+                "php": ">=7.1"
             },
             "default-branch": true,
             "type": "library",
@@ -214,7 +214,7 @@
                 "source": "https://github.com/makeitworkpress/wp-optimize/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-optimize/issues"
             },
-            "time": "2025-07-16T17:27:33+00:00"
+            "time": "2026-12-16T16:04:23+00:00"
         },
         {
             "name": "makeitworkpress/wp-register",
@@ -222,16 +222,16 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-register.git",
-                "reference": "b686e2f2514a23a77cf4dc8670c9e690c4fdf333"
+                "reference": "6bcb35bf6c112816f5cb9a130a7857c2a557cfd4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-register/zipball/b686e2f2514a23a77cf4dc8670c9e690c4fdf333",
-                "reference": "b686e2f2514a23a77cf4dc8670c9e690c4fdf333",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-register/zipball/6bcb35bf6c112816f5cb9a130a7857c2a557cfd4",
+                "reference": "6bcb35bf6c112816f5cb9a130a7857c2a557cfd4",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.3"
+                "php": ">=7.1"
             },
             "default-branch": true,
             "type": "library",
@@ -256,7 +256,7 @@
                 "source": "https://github.com/makeitworkpress/wp-register/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-register/issues"
             },
-            "time": "2025-07-16T17:27:35+00:00"
+            "time": "2026-12-16T19:09:43+00:00"
         },
         {
             "name": "makeitworkpress/wp-router",
@@ -264,16 +264,16 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-router.git",
-                "reference": "8002cb17fdd056b675b1c43a64b3b84777837a46"
+                "reference": "092f749df8641cdd0e5393da5ec2cddf92b95652"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-router/zipball/8002cb17fdd056b675b1c43a64b3b84777837a46",
-                "reference": "8002cb17fdd056b675b1c43a64b3b84777837a46",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-router/zipball/092f749df8641cdd0e5393da5ec2cddf92b95652",
+                "reference": "092f749df8641cdd0e5393da5ec2cddf92b95652",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.3"
+                "php": ">=7.1"
             },
             "default-branch": true,
             "type": "library",
@@ -298,7 +298,7 @@
                 "source": "https://github.com/makeitworkpress/wp-router/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-router/issues"
             },
-            "time": "2025-07-16T17:27:39+00:00"
+            "time": "2026-12-16T16:08:55+00:00"
         },
         {
             "name": "makeitworkpress/wp-updater",
@@ -306,12 +306,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-updater.git",
-                "reference": "b2af161e71aa2f37dba39ddf1c165e710002d7b5"
+                "reference": "887ac19e1c07d33b2c5cdc89175519fe21961db7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-updater/zipball/b2af161e71aa2f37dba39ddf1c165e710002d7b5",
-                "reference": "b2af161e71aa2f37dba39ddf1c165e710002d7b5",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-updater/zipball/887ac19e1c07d33b2c5cdc89175519fe21961db7",
+                "reference": "887ac19e1c07d33b2c5cdc89175519fe21961db7",
                 "shasum": ""
             },
             "require": {
@@ -340,7 +340,7 @@
                 "source": "https://github.com/makeitworkpress/wp-updater/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-updater/issues"
             },
-            "time": "2026-08-12T06:41:10+00:00"
+            "time": "2026-12-16T16:10:14+00:00"
         }
     ],
     "packages-dev": [],
@@ -359,8 +359,8 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=5.3"
+        "php": ">=7.1"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

@@ -209,7 +209,8 @@ $postmeta = [
  */
 if( is_admin() && class_exists('Tribe__Events__Main') ) {
 
-    if( in_array($_SERVER["SCRIPT_NAME"], ['/wp-admin/post.php', '/wp-admin/post-new.php']) ) {
+    // The $pagenow global also works for WordPress installations in a subdirectory
+    if( isset($GLOBALS['pagenow']) && in_array($GLOBALS['pagenow'], ['post.php', 'post-new.php']) ) {
         $tribe = false;
 
         // Editing a post

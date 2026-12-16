@@ -1587,7 +1587,7 @@ if (did_action('elementor/loaded')) {
  * Other conditional settings. 
  * If some areas are designed by elementor, their display is conditional
  */
-foreach (['header' => __('Header', 'waterfall'), 'footer' => __('Header', 'waterfall')] as $part => $label) {
+foreach (['header' => __('Header', 'waterfall'), 'footer' => __('Footer', 'waterfall')] as $part => $label) {
 
     if (!wf_elementor_theme_has_location($part)) {
         continue;

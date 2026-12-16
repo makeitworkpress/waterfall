@@ -38,7 +38,7 @@ function wf_get_view($type)
         case 'shop':
             $view = new Views\Plugins\Shop();
             break;
-        case '404';
+        case '404':
             $view = new Views\Nothing();
             break;
         default:
@@ -89,7 +89,7 @@ function wf_get_data($type = '', $keys = '', $prefix = '')
     }
 
     $data       = Waterfall_Data::instance()->get_data();
-    $options    = $data[$type];
+    $options    = isset($data[$type]) && is_array($data[$type]) ? $data[$type] : [];
 
     /**
      * Allows only to return a certain set of options. 
@@ -129,12 +129,12 @@ function wf_get_main_schema()
 {
 
     $blogTypes  = apply_filters('waterfall_blog_schema_post_types', ['post']);
-    $disabled   = wf_get_data('options', 'scheme_post_types_disable') ? wf_get_data('options', 'scheme_post_types_disable') : [];
+    $disabled   = wf_get_data('options', 'scheme_post_types_disable') ? (array) wf_get_data('options', 'scheme_post_types_disable') : [];
     $schema     = 'http://schema.org/WebPageElement';
 
     if (is_singular($blogTypes)) {
         global $post;
-        if (in_array($post->post_type, $blogTypes) && !in_array($post->post_type, $disabled)) {
+        if (isset($post->post_type) && in_array($post->post_type, $blogTypes) && !in_array($post->post_type, $disabled)) {
             $schema = 'https://schema.org/Blog';
         }
     }
@@ -346,7 +346,8 @@ function wf_get_social_networks()
         'youtube'       => __('Youtube', 'waterfall'),
         'pinterest'     => __('Pinterest', 'waterfall'),
         'behance'       => __('Behance', 'waterfall'),
-        'dribble'       => __('Dribble', 'waterfall'),
+        'dribbble'      => __('Dribbble', 'waterfall'),
+        'dribble'       => __('Dribble', 'waterfall'), // Misspelled in earlier versions, remains for backwards compatibility
         'reddit'        => __('Reddit', 'waterfall'),
         'github'        => __('Github', 'waterfall'),
         'whatsapp'      => __('Whatsapp', 'waterfall')
@@ -379,6 +380,13 @@ function wf_get_archive_post_type()
     // Default post type archives
     if (isset($wp_query->query['post_type'])) {
         $type = $wp_query->query['post_type'];
+
+        // Multiple post types can be queried, we use the first
+        if (is_array($type)) {
+            $type = reset($type);
+        }
+
+        $type = is_string($type) && $type ? $type : 'post';
 
         // The page set-up as blog page
     } elseif (isset($wp_query->queried_object->ID) && (int) $wp_query->queried_object->ID === (int) get_option('page_for_posts')) {
@@ -453,7 +461,7 @@ function wf_get_post_types($simple = false, $available = false)
     if ($simple) {
 
         foreach ($saved as $name => $type) {
-            $types[$name] = $type['name'];
+            $types[$name] = isset($type['name']) ? $type['name'] : $name;
         }
     } else {
         $types = $saved;
@@ -489,15 +497,15 @@ function wf_get_type_args_from_options($type = '')
     $custom_type_args = wf_get_data('options', $type);
     $formatted_args = [];
 
-    if (empty($custom_type_args)) {
+    if (empty($custom_type_args) || !is_array($custom_type_args)) {
         return [];
     }
 
     foreach ($custom_type_args as $arg) {
-        if (!$arg['singular'] || !$arg['plural'] || !$arg['slug']) {
+        if (empty($arg['singular']) || empty($arg['plural']) || empty($arg['slug'])) {
             continue;
         }
-        if ($type === 'taxonomies' && !$arg['object']) {
+        if ($type === 'taxonomies' && empty($arg['object'])) {
             continue;
         }
 
@@ -512,14 +520,14 @@ function wf_get_type_args_from_options($type = '')
 
         if ($type === 'post_types') {
             $default_args['args']['has_archive'] = true;
-            $default_args['args']['menu_icon'] = $arg['dashicon'] ? $arg['dashicon'] : 'dashicons-admin-post';
+            $default_args['args']['menu_icon'] = !empty($arg['dashicon']) ? $arg['dashicon'] : 'dashicons-admin-post';
             $default_args['args']['rewrite']['with_front'] = false;
             $default_args['args']['supports'] = ['author', 'comments', 'editor', 'excerpt', 'title', 'thumbnail'];
         }
 
         if ($type === 'taxonomies') {
             $default_args['object'] = $arg['object'];
-            $default_args['args']['hierarchical'] = $arg['hierarchical'];
+            $default_args['args']['hierarchical'] = !empty($arg['hierarchical']);
             $default_args['args']['show_admin_column'] = true;
         }
 
@@ -569,59 +577,67 @@ function wf_elementor_theme_has_location($location, $type = '')
         return $shown;
     }
 
+    // We only look at the primary condition of each template
+    $primary_conditions = [];
+    foreach ($conditions[$location] as $template_conditions) {
+        if (is_array($template_conditions) && isset($template_conditions[0])) {
+            $primary_conditions[] = $template_conditions[0];
+        }
+    }
+
     switch ($location) {
         case 'header':
         case 'footer':
-            foreach ($conditions[$location] as $condition) {
-                if ($condition[0] === 'include/general') {
+            foreach ($primary_conditions as $condition) {
+                if ($condition === 'include/general') {
                     $shown = true;
                 }
             }
             break;
         case 'single':
-            foreach ($conditions[$location] as $condition) {
+            foreach ($primary_conditions as $condition) {
 
                 // For single template applying to all types
-                if ($condition[0] === 'include/singular') {
+                if ($condition === 'include/singular') {
                     $shown = true;
                 }
 
-                if ($condition[0] === 'include/singular/not_found404' && $type === '404') {
+                if ($condition === 'include/singular/not_found404' && $type === '404') {
                     $shown = true;
                 }
 
                 // For single template applying to products
-                if ($condition[0] === 'include/product' && $type === 'product') {
+                if ($condition === 'include/product' && $type === 'product') {
                     $shown = true;
                 }
 
                 // For a single templates applying to a specific type
-                if ($condition[0] === 'include/singular/' . $type) {
+                if ($condition === 'include/singular/' . $type) {
                     $shown = true;
                 }
             }
             break;
         case 'archive':
 
-            foreach ($conditions[$location] as $condition) {
+            foreach ($primary_conditions as $condition) {
 
                 // For an archive template applying to all types
-                if ($condition[0] === 'include/archive') {
+                if ($condition === 'include/archive') {
                     $shown = true;
                 }
 
                 // For a search, author or date templates 
-                if ($condition[0] === 'include/archive/' . $type) {
+                if ($condition === 'include/archive/' . $type) {
                     $shown = true;
                 }
 
                 // For condition archives
-                if ($condition[0] === 'include/product_archive' && $type === 'product') {
+                if ($condition === 'include/product_archive' && $type === 'product') {
                     $shown = true;
                 }
 
                 // For a specific post type 
-                if ($condition[0] === 'include/archive/' . $type . '_archive') {
+                if ($condition === 'include/archive/' . $type . '_archive') {
                     $shown = true;
                 }
             }
