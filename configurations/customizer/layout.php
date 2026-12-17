@@ -1069,7 +1069,7 @@ if ($types) {
                     'type'          => 'select'
                 ],
                 [
-                    'default'       => 'third',
+                    'default'       => 'default',
                     'description'   => __('The width of the gap between various posts.', 'waterfall'),
                     'id'            => $type . '_archive_content_gap',
                     'choices'       => wf_get_grid_gaps(),
