@@ -158,7 +158,7 @@ class Index extends Base
 
         // Settings to determina what Microdata to show
         $type        = str_replace('_archive', '', $this->type);
-        $blog_types  = apply_filters('waterfall_blog_schema_post_types', ['post']);
+        $blog_types  = wf_get_blog_schema_post_types();
         $no_schema   = !empty($this->options['scheme_post_types_disable']) ? (array) $this->options['scheme_post_types_disable'] : [];
 
         $args = apply_filters('waterfall_archive_posts_args', [

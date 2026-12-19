@@ -41,9 +41,15 @@ window.addEventListener('elementor/init', function() {
         targetElement.classList.remove('waterfall-fullwidth-content');      
       }
     } else if (key === 'transparent_header') {
+      /**
+       * The header may also be transparent because of the customizer settings.
+       * In that case, the class should stay if the page setting is unticked.
+       */
+      var customizerTransparent = window.waterfallElementor && window.waterfallElementor.headerTransparent ? true : false;
+
       if( event.target.checked ) {
         targetElement.classList.add('molecule-header-transparent');
-      } else {
+      } else if( ! customizerTransparent ) {
         targetElement.classList.remove('molecule-header-transparent');
       }
     } else {

@@ -156,6 +156,11 @@ class Waterfall_View extends Waterfall_Base {
             /** For Elementor, dynamic container widths */
             if (did_action('elementor/loaded')) {
 
+                // Width for boxed flexbox containers, see assets/less/plugins/elementor.less
+                $styles .= 'body.waterfall-elementor-align-enabled {
+                    --waterfall-elementor-width:' . $width['amount'] . $width['unit'] . ';
+                }';
+
                 // Width for elements with no gap
                 $styles .= '.waterfall-elementor-align-enabled .elementor-top-section.elementor-section-boxed > .elementor-column-gap-no {
                     max-width:' . $width['amount'] . $width['unit'] . ';

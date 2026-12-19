@@ -292,6 +292,49 @@ class Waterfall
             },
             20,
         );
+
+        add_action("customize_preview_init", [$this, "customizer_preview_scripts"]);
+    }
+
+    /**
+     * Adds live preview scripts for customizer settings that can not be handled by a selector of wp-custom-fields
+     */
+    public function customizer_preview_scripts()
+    {
+        $settings = [];
+
+        foreach (array_keys(wf_get_post_types(true, true)) as $type) {
+            $settings[] = "waterfall_layout[" . $type . "_footer_comments_reply]";
+        }
+
+        if (!$settings) {
+            return;
+        }
+
+        /**
+         * The reply title also contains the cancel reply link, and the comment-reply script expects the title text to be the first text node.
+         * Hence, only this text node is updated.
+         */
+        $script =
+            "( function( api ) {
+            " . wp_json_encode($settings) . ".forEach( function( setting ) {
+                api( setting, function( value ) {
+                    value.bind( function( newValue ) {
+                        document.querySelectorAll( '.main-footer .comment-reply-title' ).forEach( function( title ) {
+                            var text = new DOMParser().parseFromString( newValue, 'text/html' ).body.textContent;
+
+                            if( title.firstChild && title.firstChild.nodeType === Node.TEXT_NODE ) {
+                                title.firstChild.textContent = text + title.firstChild.textContent.match( /\s*$/ )[0];
+                            } else {
+                                title.insertBefore( document.createTextNode( text ), title.firstChild );
+                            }
+                        } );
+                    } );
+                } );
+            } );
+        } )( wp.customize );";
+
+        wp_add_inline_script("customize-preview", $script);
     }
 
     /**

@@ -123,12 +123,29 @@ function wf_get_theme_option($type = '', $keys = '', $prefix = '')
 }
 
 /**
+ * Retrieves the post types that use the blog schema
+ * The waterfall_blog_scheme_post_types filter is still supported, but deprecated in favour of waterfall_blog_schema_post_types
+ *
+ * @return  Array   $types  The post types that use the blog schema
+ */
+function wf_get_blog_schema_post_types()
+{
+    $types = apply_filters('waterfall_blog_schema_post_types', ['post']);
+
+    if (has_filter('waterfall_blog_scheme_post_types')) {
+        $types = apply_filters_deprecated('waterfall_blog_scheme_post_types', [$types], '3.1.1', 'waterfall_blog_schema_post_types');
+    }
+
+    return $types;
+}
+
+/**
  * Retrieves the main microdata for a theme
  */
 function wf_get_main_schema()
 {
 
-    $blogTypes  = apply_filters('waterfall_blog_schema_post_types', ['post']);
+    $blogTypes  = wf_get_blog_schema_post_types();
     $disabled   = wf_get_data('options', 'scheme_post_types_disable') ? (array) wf_get_data('options', 'scheme_post_types_disable') : [];
     $schema     = 'http://schema.org/WebPageElement';
 
@@ -566,6 +583,11 @@ function wf_elementor_theme_has_location($location, $type = '')
 
     // Elementor should be active
     if (!did_action('elementor/loaded')) {
+        return false;
+    }
+
+    // Theme locations are a feature of Elementor Pro. Its conditions may still be saved when Elementor Pro is inactive.
+    if (!defined('ELEMENTOR_PRO_VERSION') && !function_exists('elementor_theme_do_location')) {
         return false;
     }
 

@@ -225,10 +225,13 @@ if( is_admin() && class_exists('Tribe__Events__Main') ) {
 
         if( $tribe ) {
             unset($postmeta['sections']['title']);
-            unset($postmeta['sections']['layout']['fields']['content_header_disable']);
-            unset($postmeta['sections']['layout']['fields']['content_sidebar_disable']);
-            unset($postmeta['sections']['layout']['fields']['content_related_disable']);
-            unset($postmeta['sections']['layout']['fields']['content_footer_disable']);
+
+            // The layout fields are numerically indexed, so they are removed by their id
+            if( isset($postmeta['sections']['layout']['fields']) && is_array($postmeta['sections']['layout']['fields']) ) {
+                $postmeta['sections']['layout']['fields'] = array_values( array_filter( $postmeta['sections']['layout']['fields'], function($field) {
+                    return ! isset($field['id']) || ! in_array($field['id'], ['content_header_disable', 'content_sidebar_disable', 'content_related_disable', 'content_footer_disable'], true);
+                } ) );
+            }
         }
 
     }

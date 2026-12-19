@@ -137,7 +137,7 @@ class Singular extends Base
         ]);
 
         // Main Microscheme
-        $this->blog_types   = apply_filters('waterfall_blog_schema_post_types', ['post']);
+        $this->blog_types   = wf_get_blog_schema_post_types();
         $this->no_schema    = wf_get_data('options', 'scheme_post_types_disable') ? (array) wf_get_data('options', 'scheme_post_types_disable') : [];
         $this->schema       = in_array($this->type, $this->blog_types) ? 'itemprop="blogPost" itemscope="itemscope" itemtype="http://schema.org/BlogPosting"' : 'itemscope="itemscope" itemtype="http://schema.org/CreativeWork"';
 

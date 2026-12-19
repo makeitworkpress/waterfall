@@ -605,7 +605,7 @@ if ($types) {
                     'default'       => __('You also might like', 'waterfall'),
                     'id'            => $type . '_related_title',
                     'title'         => __('Title Above Related Posts', 'waterfall'),
-                    'selector'      => ['selector' => '.main-related > h3,  .main-related .components-container > h3', 'html' => true],
+                    'selector'      => ['selector' => '.main-related .related-title, .main-related > h3,  .main-related .components-container > h3', 'html' => true],
                     'transport'     => 'postMessage',
                     'type'          => 'input'
                 ],
@@ -801,7 +801,7 @@ if ($types) {
                     'default'       => __('Leave a reply', 'waterfall'),
                     'id'            => $type . '_footer_comments_reply',
                     'title'         => __('Title above comments form', 'waterfall'),
-                    'selector'      => ['selector' => '.main-footer .comment-reply-title', 'html' => true],
+                    // The live preview is done by Waterfall::customizer_preview_scripts, so the cancel reply link in the title is kept
                     'transport'     => 'postMessage',
                     'type'          => 'input'
                 ],
@@ -1566,19 +1566,19 @@ if (did_action('elementor/loaded')) {
         ],
     ];
     $layout['sections']['global']['fields'][] = [
-        'selector'      => ['selector' => '.elementor-section-wrap > .elementor-section', 'property' => 'padding-top'],
+        'selector'      => ['selector' => '.elementor > .elementor-section, .elementor-section-wrap > .elementor-section, .elementor > .e-con', 'property' => '--waterfall-elementor-padding-top'],
         'default'       => '',
         'id'            => 'layout_elementor_padding_top',
         'title'         => __('Elementor Section Top Padding', 'waterfall'),
-        'description'   => __('The top padding for elementor top sections.', 'waterfall'),
+        'description'   => __('The top padding for elementor top sections and containers.', 'waterfall'),
         'type'          => 'dimension'
     ];
     $layout['sections']['global']['fields'][] = [
-        'selector'      => ['selector' => '.elementor-section-wrap > .elementor-section', 'property' => 'padding-bottom'],
+        'selector'      => ['selector' => '.elementor > .elementor-section, .elementor-section-wrap > .elementor-section, .elementor > .e-con', 'property' => '--waterfall-elementor-padding-bottom'],
         'default'       => '',
         'id'            => 'layout_elementor_padding_bottom',
         'title'         => __('Elementor Section Bottom Padding', 'waterfall'),
-        'description'   => __('The bottom padding for elementor top sections.', 'waterfall'),
+        'description'   => __('The bottom padding for elementor top sections and containers.', 'waterfall'),
         'type'          => 'dimension'
     ];
 }

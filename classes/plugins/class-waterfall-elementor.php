@@ -66,6 +66,11 @@ class Waterfall_Elementor extends Waterfall_Base {
      */
     public function enqueue_editor_scripts() {
         wp_enqueue_script('waterfall-elementor', get_template_directory_uri() . '/assets/js/plugins/waterfall-elementor-editor.js');  
+
+        // Lets the editor know which header settings come from the customizer, so the preview only toggles what the page adds
+        wp_localize_script('waterfall-elementor', 'waterfallElementor', [
+            'headerTransparent' => wf_get_data('layout', 'header_transparent') ? '1' : ''
+        ]);
     }
 
     /**
@@ -165,6 +170,12 @@ class Waterfall_Elementor extends Waterfall_Base {
         $origin_post_meta = $this->get_meta_array($post_id, $origin);
         $updated_meta = [];
 
+        // Removes junk numeric keys from the origin as well, if the origin has these
+        $origin_raw_meta = get_post_meta($post_id, $origin, true);
+        if( is_array($origin_raw_meta) && count($origin_raw_meta) !== count($origin_post_meta) ) {
+            update_post_meta($post_id, $origin, $origin_post_meta);
+        }
+
         foreach( $this->shared_meta as $meta_key => $values ) {
             if( isset($origin_post_meta[$meta_key]) && $origin_post_meta[$meta_key] && ! is_array($origin_post_meta[$meta_key]) ) {
                 $updated_meta[$meta_key] = $target === 'waterfall_meta' ? true : 'yes';
@@ -198,7 +209,17 @@ class Waterfall_Elementor extends Waterfall_Base {
             $meta = @unserialize( trim($meta), ['allowed_classes' => false] );
         }
 
-        return is_array($meta) ? $meta : [];
+        if( ! is_array($meta) ) {
+            return [];
+        }
+
+        /**
+         * Both meta arrays only have named keys. Older versions could save junk numeric keys, such as an empty value under 0.
+         * These are ignored, so they are removed the next time the meta is saved.
+         */
+        return array_filter($meta, function($meta_key) {
+            return ! is_int($meta_key);
+        }, ARRAY_FILTER_USE_KEY);
 
     }
 

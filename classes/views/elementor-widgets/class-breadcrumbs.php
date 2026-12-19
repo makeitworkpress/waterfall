@@ -141,7 +141,7 @@ class Breadcrumbs extends Elementor\Widget_Base {
 	 */
 	protected function render() {
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
 		/**
 		 * Load our breadcrumbs
@@ -159,15 +159,6 @@ class Breadcrumbs extends Elementor\Widget_Base {
     
     }
 
-	/**
-	 * Render output in the editor.
-	 *
-	 * Written as a Backbone JavaScript template and used to generate the live preview.
-	 *
-	 * @access protected
-	 */
-	 protected function _content_template() {}
-		
 	/**
 	 * Render  as plain content.
 	 *
