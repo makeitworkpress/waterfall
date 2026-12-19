@@ -97,18 +97,18 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-custom-fields.git",
-                "reference": "caa3cf84adff8b66c22cfb562694b40b9dd6fe8a"
+                "reference": "e0e4a137a5a6e482284295efdb821518306df44f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-custom-fields/zipball/caa3cf84adff8b66c22cfb562694b40b9dd6fe8a",
-                "reference": "caa3cf84adff8b66c22cfb562694b40b9dd6fe8a",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-custom-fields/zipball/e0e4a137a5a6e482284295efdb821518306df44f",
+                "reference": "e0e4a137a5a6e482284295efdb821518306df44f",
                 "shasum": ""
             },
             "require": {
                 "php": ">=7.1"
             },
-            "time": "2026-12-16T16:13:40+00:00",
+            "time": "2026-12-19T13:21:16+00:00",
             "default-branch": true,
             "type": "library",
             "installation-source": "dist",

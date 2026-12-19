@@ -44,7 +44,7 @@
         'makeitworkpress/wp-custom-fields' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'caa3cf84adff8b66c22cfb562694b40b9dd6fe8a',
+            'reference' => 'e0e4a137a5a6e482284295efdb821518306df44f',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-custom-fields',
             'aliases' => array(
