@@ -142,18 +142,18 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-enqueue.git",
-                "reference": "1748cf86ddb3f9910804b855121b24ad73f067d6"
+                "reference": "c2817535e1e4025b9d497766f86b6644a3d487ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-enqueue/zipball/1748cf86ddb3f9910804b855121b24ad73f067d6",
-                "reference": "1748cf86ddb3f9910804b855121b24ad73f067d6",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-enqueue/zipball/c2817535e1e4025b9d497766f86b6644a3d487ea",
+                "reference": "c2817535e1e4025b9d497766f86b6644a3d487ea",
                 "shasum": ""
             },
             "require": {
                 "php": ">=7.1"
             },
-            "time": "2026-12-16T16:03:58+00:00",
+            "time": "2026-12-21T09:36:55+00:00",
             "default-branch": true,
             "type": "library",
             "installation-source": "dist",

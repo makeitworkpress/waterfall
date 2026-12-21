@@ -364,14 +364,6 @@ msgstr "Knoptekst"
 msgid "Buttons"
 msgstr "Knoppen"
 
-#: configurations/options.php:57
-msgid ""
-"By default, Waterfall aligns Elementor containers and inner sections with "
-"the rest of the theme. This disables it."
-msgstr ""
-"Waterfall lijnt standaard Elementor containers en inner secties uit met de "
-"rest van het thema. Hier kun je dit aanpassen."
-
 #: configurations/customizer/colors.php:1005
 msgid "Cart"
 msgstr "Winkelwagen"
@@ -648,10 +640,6 @@ msgstr "Content footer uitschakelen"
 msgid "Disable Dropdown Indicators"
 msgstr "Dropdown indicator uitschakelen"
 
-#: configurations/options.php:59
-msgid "Disable Elementor Container Alignment"
-msgstr "Uitlijnen Elementor Containers Uitschakelen"
-
 #: configurations/options.php:167
 #| msgid "Disable Embed Scripts. Breaks video embedding."
 msgid "Disable Embed Scripts (breaks video embedding)."
@@ -700,10 +688,6 @@ msgstr "JQuery Migrate uitschakelen"
 #: configurations/options.php:121
 msgid "Disable Microdata"
 msgstr "Microdata uitschakelen"
-
-#: configurations/options.php:64
-msgid "Disable Outer Alignment"
-msgstr "Buitenste Uitlijning Uitschakelen"
 
 #: configurations/postmeta.php:139
 msgid "Disable page footer"
@@ -1349,8 +1333,8 @@ msgid "Half FHD (1920x720)"
 msgstr "Half FHD (1920x720)"
 
 #: functions/utilities.php:188
-msgid "Half HD (1280x540)"
-msgstr "Half HD (1280x540)"
+msgid "Half HD (1280x480)"
+msgstr "Half HD (1280x480)"
 
 #: functions/utilities.php:186
 msgid "Half LD (640x240)"
@@ -2948,11 +2932,11 @@ msgstr "Dit verwijdert de microdata voor de geselecteerde post-types."
 
 #: configurations/options.php:76
 msgid ""
-"This set-ups the correct script for loading Google Analytics. The Tracking "
-"ID should have a format of UA-000000-01."
+"Loads Google Analytics (gtag.js) with this Measurement ID. The ID has the "
+"format G-XXXXXXXXXX."
 msgstr ""
-"Dit stelt het script voor Google Analytics in. De Tracking ID moet het "
-"volgende formaat hebben: UA-000000-01."
+"Laadt Google Analytics (gtag.js) met deze Measurement ID. De ID heeft het "
+"formaat G-XXXXXXXXXX."
 
 #: classes/class-waterfall-ajax.php:98
 msgid "This site is not a multisite!"
@@ -3125,8 +3109,8 @@ msgid "Typography"
 msgstr "Typografie"
 
 #: functions/utilities.php:185
-msgid "UHD (3840x2560)"
-msgstr "UHD (3840x2560)"
+msgid "UHD (3840x2160)"
+msgstr "UHD (3840x2160)"
 
 #: configurations/customizer/layout.php:795
 msgid ""

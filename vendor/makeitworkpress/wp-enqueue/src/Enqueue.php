@@ -2,7 +2,7 @@
 /**
  * Class wrapper for enqueing scripts and styles
  *
- * @author Make it WorkPress - https://michieltramper.com & https://www.makeitworkpress.com
+ * @author Make it WorkPress - https://makeitwork.press
  */
 namespace MakeitWorkPress\WP_Enqueue;
 
@@ -122,6 +122,9 @@ class Enqueue {
             
             $asset  = wp_parse_args($asset, $defaults); // Parse arguments
             
+            // Dequeueing or deregistering without a type or source applies to both the script and the style with the handle
+            $asset['both_types'] = in_array( $asset['action'], ['dequeue', 'deregister'], true ) && ! $asset['src'] && ! in_array( $asset['type'], ['script', 'style'], true );
+
             // Determine the type based upon the extension of the source, unless it is enforced
             if( ! $asset['type'] || ! in_array( $asset['type'], ['script', 'style'] ) ) {
                 $asset['type']  = $this->is_script_source($asset['src']) ? 'script' : 'style';
@@ -163,14 +166,22 @@ class Enqueue {
     public function enqueue_front_assets(): void {
         
         foreach( $this->front_assets as $asset ) {
+
+            /**
+             * For assets in both contexts, include and exclude may contain admin page hooks as well,
+             * which are ignored on the front-end. Other invalid conditionals are reported.
+             */
+            $both       = $asset['context'] == 'both';
+            $include    = $this->get_conditionals( $asset['include'], ! $both );
+            $exclude    = $this->get_conditionals( $asset['exclude'], ! $both );
             
-            // If we are not on a page where it should be included
-            if( $asset['include'] && ! $this->is_conditional_met($asset['include'], $asset['context'] == 'both' ? false : null) ) {
+            // If we are not on a page where it should be included. An include without any valid conditional is never met.
+            if( ($include && ! $this->is_conditional_met($include)) || ($asset['include'] && ! $include && ! $both) ) {
                 continue;
             }
             
             // If we are on a page where an asset should be excluded
-            if( $asset['exclude'] && $this->is_conditional_met($asset['exclude'], false) ) {
+            if( $exclude && $this->is_conditional_met($exclude) ) {
                 continue;
             }             
             
@@ -187,14 +198,18 @@ class Enqueue {
     public function enqueue_admin_assets( $hook = '' ): void {
         
         foreach( $this->admin_assets as $asset ) {
+
+            // Accepts an array or a single string with admin page hooks. For assets in both contexts, front-end conditionals are ignored.
+            $include    = $this->get_admin_hooks( $asset['include'], $asset['context'] == 'both' );
+            $exclude    = $this->get_admin_hooks( $asset['exclude'], $asset['context'] == 'both' );
             
-            // If we are not on a page where it should be included. Accepts an array or a single string with admin page hooks.
-            if( $asset['include'] && ! in_array($hook, (array) $asset['include'], true) ) {
+            // If we are not on a page where it should be included.
+            if( $include && ! in_array($hook, $include, true) ) {
                 continue;
             }
             
             // If we are on a page where an asset should be excluded
-            if( $asset['exclude'] && in_array($hook, (array) $asset['exclude'], true) ) {
+            if( $exclude && in_array($hook, $exclude, true) ) {
                 continue;
             }            
             
@@ -242,6 +257,13 @@ class Enqueue {
      */
     private function action(array $asset): void {
         
+        // Dequeueing and deregistering without a type or source, which applies to both the script and the style
+        if( ! empty($asset['both_types']) ) {
+            call_user_func( 'wp_' . $asset['action'] . '_script', $asset['handle'] );
+            call_user_func( 'wp_' . $asset['action'] . '_style', $asset['handle'] );
+            return;
+        }
+
         // Enqueing, registering and dequeing. Dequeueing and deregistering only requires the handle.
         if( in_array($asset['action'], ['dequeue', 'deregister'], true) || $asset['bare'] ) {
             $asset['function']( $asset['handle'] );    
@@ -249,8 +271,8 @@ class Enqueue {
             $asset['function']( $asset['handle'], $asset['src'], $asset['deps'], $asset['ver'], $asset['mix'] ); 
         } 
         
-        // Localizing scripts
-        if( $asset['type'] == 'script' && $asset['localize'] && $asset['name'] ) {
+        // Localizing scripts, which is only useful for scripts that are enqueued or registered
+        if( $asset['type'] == 'script' && $asset['localize'] && $asset['name'] && in_array($asset['action'], ['enqueue', 'register'], true) ) {
             wp_localize_script( $asset['handle'], $asset['name'], $asset['localize'] );    
         }
         
@@ -276,30 +298,111 @@ class Enqueue {
     }
 
     /**
-     * Checks a front-end conditional, such as 'is_page' or ['is_page', 5]
+     * Normalizes front-end conditionals to a list of conditionals, each with a callback and optional argument.
+     * Accepts a single conditional, such as 'is_page' or ['is_page', 5], or a list of conditionals,
+     * such as ['is_page', 'is_single'] or [['is_page', 5], 'is_home'].
      *
-     * @param   mixed       $conditional    The conditional, as a function name or an array with the function name and its argument
-     * @param   bool|null   $fallback       The result for conditionals that are not callable (such as admin page hooks for assets in both contexts).
-     *                                      If null, an invalid conditional is reported and considered as not met.
-     * @return  bool        True if the conditional is met
+     * @param   mixed   $conditionals   The conditionals
+     * @param   bool    $report         Whether to report conditionals that are not callable
+     * @return  array                   The list of conditionals, formatted as [callback, argument]
      */
-    private function is_conditional_met( $conditional, $fallback = null ): bool {
+    private function get_conditionals( $conditionals, bool $report ): array {
 
-        $callback   = is_array($conditional) ? reset($conditional) : $conditional;
-        $argument   = is_array($conditional) && isset($conditional[1]) ? $conditional[1] : '';
+        if( ! $conditionals ) {
+            return [];
+        }
 
-        if( ! is_string($callback) || ! is_callable($callback) ) {
+        $list = [];
 
-            if( $fallback === null ) {
-                $this->doing_it_wrong( 'The include or exclude conditional for a front-end asset should be a callable function, such as is_page.' );
-                return false;
+        if( ! is_array($conditionals) ) {
+            $list = [[$conditionals, '']];
+        } elseif( $this->is_conditional_list($conditionals) ) {
+            foreach( $conditionals as $conditional ) {
+                $list[] = is_array($conditional) ? [reset($conditional), isset($conditional[1]) ? $conditional[1] : ''] : [$conditional, ''];
             }
+        } else {
+            $list = [[reset($conditionals), isset($conditionals[1]) ? $conditionals[1] : '']];
+        }
 
-            return $fallback;
+        $valid = [];
+
+        foreach( $list as $conditional ) {
+
+            if( is_string($conditional[0]) && is_callable($conditional[0]) ) {
+                $valid[] = $conditional;
+            } elseif( $report ) {
+                $this->doing_it_wrong( 'The include or exclude conditional for a front-end asset should be a callable function, such as is_page.' );
+            }
 
         }
 
-        return (bool) call_user_func( $callback, $argument );
+        return $valid;
+
+    }
+
+    /**
+     * Checks if an array of conditionals is a list of conditionals, and not a single conditional with an argument such as ['is_page', 5].
+     * This is the case if it contains a conditional with an argument, or if all values are callable functions.
+     *
+     * @param   array   $conditionals   The conditionals
+     * @return  bool                    True if it is a list of conditionals
+     */
+    private function is_conditional_list( array $conditionals ): bool {
+
+        $first = reset($conditionals);
+
+        if( is_array($first) ) {
+            return true;
+        }
+
+        if( count($conditionals) < 2 ) {
+            return false;
+        }
+
+        foreach( $conditionals as $conditional ) {
+            if( ! is_string($conditional) || ! is_callable($conditional) ) {
+                return false;
+            }
+        }
+
+        return true;
+
+    }
+
+    /**
+     * Retrieves the admin page hooks from an include or exclude property
+     *
+     * @param   mixed   $hooks          The hooks
+     * @param   bool    $skip_callable  Whether to skip front-end conditionals (callable functions), for assets in both contexts
+     * @return  array                   The admin page hooks
+     */
+    private function get_admin_hooks( $hooks, bool $skip_callable ): array {
+
+        $hooks = array_filter( (array) $hooks, 'is_string' );
+
+        if( $skip_callable ) {
+            $hooks = array_filter( $hooks, function( $hook ) { return ! is_callable($hook); } );
+        }
+
+        return array_values( $hooks );
+
+    }
+
+    /**
+     * Checks if one of the front-end conditionals is met
+     *
+     * @param   array   $conditionals   The conditionals, as retrieved by get_conditionals
+     * @return  bool                    True if one of the conditionals is met
+     */
+    private function is_conditional_met( array $conditionals ): bool {
+
+        foreach( $conditionals as $conditional ) {
+            if( call_user_func( $conditional[0], $conditional[1] ) ) {
+                return true;
+            }
+        }
+
+        return false;
 
     }
 

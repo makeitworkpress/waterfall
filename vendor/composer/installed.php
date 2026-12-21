@@ -55,7 +55,7 @@
         'makeitworkpress/wp-enqueue' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '1748cf86ddb3f9910804b855121b24ad73f067d6',
+            'reference' => 'c2817535e1e4025b9d497766f86b6644a3d487ea',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-enqueue',
             'aliases' => array(

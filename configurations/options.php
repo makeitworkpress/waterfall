@@ -31,7 +31,7 @@ $options = [
             'description'   => __('The general settings for the theme. Are you looking for lay-out options? Those can be found in the Customizer.', 'waterfall'),
             'fields'        => [
                 [
-                    'columns'       => 'third',
+                    'columns'       => 'half',
                     'default'       => $defaultPosts,
                     'description'   => __('For these post types, lay-out settings will be available in the customizer, and a sidebar under widgets.', 'waterfall'),
                     'id'            => 'customizer_post_types',
@@ -41,7 +41,7 @@ $options = [
                     'type'          => 'select'
                 ],
                 [
-                    'columns'       => 'third',
+                    'columns'       => 'half',
                     'description'   => __('Enable this to Enable ElasticPress for Related Posts. ElasticSearch and the ElasticPress plugin are required.', 'waterfall'),
                     'id'            => 'enable_elastic_related',
                     'title'         => __('Enable ElasticPress for Related Posts', 'waterfall'),
@@ -53,18 +53,6 @@ $options = [
                     ]
                 ],
                 [
-                    'columns'       => 'third',
-                    'description'   => __('By default, Waterfall aligns Elementor containers and inner sections with the rest of the theme. This disables it.', 'waterfall'),
-                    'id'            => 'disable_elementor_spacing',
-                    'title'         => __('Disable Elementor Container Alignment', 'waterfall'),
-                    'single'        => true,
-                    'type'          => 'checkbox',
-                    'style'         => 'switcher switcher-disable',
-                    'options'       => [
-                        'enable' => ['label' => __('Disable Outer Alignment', 'waterfall')],
-                    ]
-                ],
-                [
                     'default'       => '',
                     'id'            => 'integrations_heading',
                     'title'         => __('Integrations', 'waterfall'),
@@ -73,7 +61,7 @@ $options = [
                 [
                     'columns'       => 'half',
                     'default'       => '',
-                    'description'   => __('This set-ups the correct script for loading Google Analytics. The Tracking ID should have a format of UA-000000-01.', 'waterfall'),
+                    'description'   => __('Loads Google Analytics (gtag.js) with this Measurement ID. The ID has the format G-XXXXXXXXXX.', 'waterfall'),
                     'id'            => 'analytics',
                     'title'         => __('Google Analytics Tracking ID', 'waterfall'),
                     'type'          => 'input'
