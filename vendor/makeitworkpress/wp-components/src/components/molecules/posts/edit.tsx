@@ -6,6 +6,7 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
@@ -13,13 +14,13 @@ const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, ToggleControl, TextControl, SelectControl, RangeControl } =
   wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface PostsAttributes extends Partial<BaseAttributes> {
   ajax: boolean;
   filter: boolean | Record<string, any>;
   grid_gap: string;
   infinite: boolean;
+  inherit: boolean;
   none: string;
   pagination: object;
   post_properties: object;
@@ -36,7 +37,7 @@ interface EditProps {
 }
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { ajax, grid_gap, infinite, none, schema, view } = attributes;
+  const { ajax, grid_gap, infinite, inherit, none, schema, view } = attributes;
 
   return (
     <BlockWrapper>
@@ -45,6 +46,15 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
           title={__("Posts Settings", "wp-components")}
           initialOpen={true}
         >
+          <ToggleControl
+            label={__("Inherit Query", "wp-components")}
+            checked={inherit}
+            onChange={(value: boolean) => setAttributes({ inherit: value })}
+            help={__(
+              "Shows the posts of the current page, such as the posts of an archive or search results. The preview shows the latest posts.",
+              "wp-components",
+            )}
+          />
           <SelectControl
             label={__("View", "wp-components")}
             value={view}
@@ -66,7 +76,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             onChange={(value: string) => setAttributes({ grid_gap: value })}
           />
           <ToggleControl
-            label={__("Enable Schema Markup", "wp-components")}
+            label={__("Add to Structured Data (JSON-LD)", "wp-components")}
             checked={schema}
             onChange={(value: boolean) => setAttributes({ schema: value })}
           />
@@ -107,7 +117,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender block="wpc/posts" attributes={attributes} />
+      <Preview block="wpc/posts" attributes={attributes} />
     </BlockWrapper>
   );
 }

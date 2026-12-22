@@ -33,37 +33,42 @@ $tag = esc_attr($molecule['tag']);
                     // Molecules in column
                     if (isset($column['molecules']) && is_array($column['molecules'])) {
                         foreach ($column['molecules'] as $sub_molecule) {
-                            MakeitWorkPress\WP_Components\Build::molecule($sub_molecule['molecule'], $sub_molecule['properties'] ?? []);
+                            MakeitWorkPress\WP_Components\Build::nested($sub_molecule, 'molecule');
                         }
                     }
 
                     // Atoms in column
                     if (isset($column['atoms']) && is_array($column['atoms'])) {
                         foreach ($column['atoms'] as $atom) {
-                            MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                            MakeitWorkPress\WP_Components\Build::nested($atom);
                         }
                     }
                 ?>
             </div>
         <?php } ?>
 
-        <?php if ($molecule['molecules'] || $molecule['atoms']) { ?>
+        <?php if ($molecule['molecules'] || $molecule['atoms'] || !empty($molecule['inner_blocks'])) { ?>
             <div class="molecule-section-components">
         <?php } ?>
 
             <?php
                 // Displaying molecules
                 foreach ($molecule['molecules'] as $sub_molecule) {
-                    MakeitWorkPress\WP_Components\Build::molecule($sub_molecule['molecule'], $sub_molecule['properties'] ?? []);
+                    MakeitWorkPress\WP_Components\Build::nested($sub_molecule, 'molecule');
                 }
 
                 // Displaying atoms
                 foreach ($molecule['atoms'] as $atom) {
-                    MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                    MakeitWorkPress\WP_Components\Build::nested($atom);
+                }
+
+                // The inner blocks of the block, rendered by WordPress
+                if (!empty($molecule['inner_blocks'])) {
+                    echo $molecule['inner_blocks'];
                 }
             ?>
 
-        <?php if ($molecule['molecules'] || $molecule['atoms']) { ?>
+        <?php if ($molecule['molecules'] || $molecule['atoms'] || !empty($molecule['inner_blocks'])) { ?>
             </div>
         <?php } ?>
 

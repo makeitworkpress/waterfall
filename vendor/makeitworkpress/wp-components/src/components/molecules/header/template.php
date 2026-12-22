@@ -20,7 +20,7 @@ defined("ABSPATH") or die("Go eat veggies!");
 
                 <?php
                     foreach ($molecule['top_atoms'] as $atom) {
-                        MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                        MakeitWorkPress\WP_Components\Build::nested($atom);
                     }
                 ?>
 
@@ -31,7 +31,7 @@ defined("ABSPATH") or die("Go eat veggies!");
         </div>
     <?php } ?>
 
-    <?php if ($molecule['atoms']) { ?>
+    <?php if ($molecule['atoms'] || !empty($molecule['inner_blocks'])) { ?>
 
         <div class="molecule-header-atoms">
 
@@ -41,7 +41,12 @@ defined("ABSPATH") or die("Go eat veggies!");
 
                 <?php
                     foreach ($molecule['atoms'] as $atom) {
-                        MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                        MakeitWorkPress\WP_Components\Build::nested($atom);
+                    }
+
+                    // The inner blocks of the block, rendered by WordPress
+                    if (!empty($molecule['inner_blocks'])) {
+                        echo $molecule['inner_blocks'];
                     }
                 ?>
 
@@ -62,7 +67,7 @@ defined("ABSPATH") or die("Go eat veggies!");
 
                 <?php
                     foreach ($molecule['socket_atoms'] as $atom) {
-                        MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                        MakeitWorkPress\WP_Components\Build::nested($atom);
                     }
                 ?>
 

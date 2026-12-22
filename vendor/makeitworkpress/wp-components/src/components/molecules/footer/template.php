@@ -35,7 +35,7 @@ defined("ABSPATH") or die("Go eat veggies!");
         </div>
     <?php } ?>
 
-    <?php if ($molecule['atoms']) { ?>
+    <?php if ($molecule['atoms'] || !empty($molecule['inner_blocks'])) { ?>
         <div class="molecule-footer-socket">
 
             <?php if ($molecule['container']) { ?>
@@ -44,7 +44,12 @@ defined("ABSPATH") or die("Go eat veggies!");
 
                 <?php
                     foreach ($molecule['atoms'] as $atom) {
-                        MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                        MakeitWorkPress\WP_Components\Build::nested($atom);
+                    }
+
+                    // The inner blocks of the block, rendered by WordPress
+                    if (!empty($molecule['inner_blocks'])) {
+                        echo $molecule['inner_blocks'];
                     }
                 ?>
 

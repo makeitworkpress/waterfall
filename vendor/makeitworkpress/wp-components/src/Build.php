@@ -41,6 +41,13 @@ class Build
     private static $sanitize_depth = 0;
 
     /**
+     * The depth of the post loops rendered by components
+     *
+     * @var int
+     */
+    private static $loop_depth = 0;
+
+    /**
      * Resolves the component class name from a component folder name.
      *
      * @param string $component The folder name (e.g. "button", "archive-title")
@@ -134,9 +141,41 @@ class Build
             );
         }
 
+        // Blocks (and the components nested within blocks) can only render components that are available as block.
+        // PHP-only components, such as callback and string, execute or output their properties as given.
+        if (self::is_sanitizing() && empty($class::$block)) {
+            return self::error(
+                sprintf(__("The %s component is not available in blocks.", WP_COMPONENTS_LANGUAGE), $component),
+                $render,
+            );
+        }
+
         $instance = new $class($type, $properties);
 
         return $instance->render($render);
+    }
+
+    /**
+     * Renders a nested atom or molecule, as defined in the properties of a molecule: ['atom' => 'name', 'properties' => []]
+     * or ['molecule' => 'name', 'properties' => []]. Items that are not formatted properly are skipped.
+     *
+     * @param mixed  $item The nested component
+     * @param string $type The type of the nested component, either atom or molecule
+     */
+    public static function nested($item, string $type = "atom"): void
+    {
+        if (!is_array($item) || !isset($item[$type]) || !is_string($item[$type]) || $item[$type] === "") {
+            self::error(sprintf(__("A nested %s is not properly formatted.", WP_COMPONENTS_LANGUAGE), $type));
+            return;
+        }
+
+        $properties = isset($item["properties"]) && is_array($item["properties"]) ? $item["properties"] : [];
+
+        if ($type === "molecule") {
+            self::molecule($item[$type], $properties);
+        } else {
+            self::atom($item[$type], $properties);
+        }
     }
 
     /**
@@ -182,15 +221,23 @@ class Build
      *
      * @param string $component  The component name
      * @param string $type       The type, either atom or molecule
-     * @param array  $attributes The block attributes
+     * @param array  $attributes   The block attributes
+     * @param string $inner_blocks The rendered inner blocks, for components that support them (see Component::$inner_blocks)
      *
      * @return string The rendered component
      */
-    public static function render_block(string $component, string $type, array $attributes = []): string
+    public static function render_block(string $component, string $type, array $attributes = [], string $inner_blocks = ""): string
     {
         $properties = array_filter($attributes, function ($value) {
             return $value !== "" && $value !== null && $value !== [];
         });
+
+        // The rendered inner blocks are passed by WordPress, and can never be set through the (untrusted) block attributes
+        unset($properties["inner_blocks"]);
+
+        if ($inner_blocks !== "") {
+            $properties["inner_blocks"] = $inner_blocks;
+        }
 
         self::$sanitize_depth++;
 
@@ -211,6 +258,40 @@ class Build
     public static function is_sanitizing(): bool
     {
         return self::$sanitize_depth > 0;
+    }
+
+    /**
+     * Whether the current request is a REST API request, such as the block editor previews
+     *
+     * @return bool
+     */
+    public static function is_rest_request(): bool
+    {
+        if (function_exists("wp_is_serving_rest_request")) {
+            return wp_is_serving_rest_request();
+        }
+
+        return defined("REST_REQUEST") && REST_REQUEST;
+    }
+
+    /**
+     * Whether components are rendered inside a loop of posts: the main WordPress loop or the loop of the posts molecule
+     *
+     * @return bool
+     */
+    public static function in_loop(): bool
+    {
+        return (function_exists("in_the_loop") && in_the_loop()) || self::$loop_depth > 0;
+    }
+
+    /**
+     * Marks the start or end of a loop of posts that is rendered by a component, such as the posts molecule
+     *
+     * @param bool $start True when the loop starts, false when it ends
+     */
+    public static function set_loop(bool $start): void
+    {
+        self::$loop_depth = max(0, self::$loop_depth + ($start ? 1 : -1));
     }
 
     /**

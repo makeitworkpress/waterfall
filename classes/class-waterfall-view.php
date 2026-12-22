@@ -65,8 +65,17 @@ class Waterfall_View extends Waterfall_Base {
             ['excerpt_length', 'modify_excerpt_length', 999],
         ];
 
-        // Modify the template folders and hierarchy
-        $this->modify_template_folder();
+        // The block theme uses the block templates and the site editor, instead of the PHP templates and customizer settings
+        if (wf_is_block_theme()) {
+            $this->actions = [
+                ['wp_head', 'wp_head_analytics', 20, 0],
+                ['wp_footer', 'wp_footer_analytics', 20, 0]
+            ];
+            $this->filters = [];
+        } else {
+            // Modify the template folders and hierarchy. Block templates are found by the names of the default hierarchy.
+            $this->modify_template_folder();
+        }
 
         // Extend theme support
         $this->theme_support();

@@ -79,7 +79,8 @@ class Waterfall_Data {
      */
     public function load_customizer_data() {
 
-        $mods = get_theme_mods();
+        // The block theme does not use the customizer, so its saved settings have no effect. They are kept for when the block theme is disabled.
+        $mods = Waterfall_Block_Theme::is_enabled() ? [] : get_theme_mods();
 
         // Customizer values
         foreach( ['colors', 'customizer', 'layout', 'typography', 'woocommerce', 'bbpress'] as $key ) {

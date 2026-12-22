@@ -12,12 +12,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-components.git",
-                "reference": "8e3e65757f8de6db1ac8d64ac6a02d871fd1aa46"
+                "reference": "5e22e0954c273f2c1577819d05bc334f5f5dc84d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-components/zipball/8e3e65757f8de6db1ac8d64ac6a02d871fd1aa46",
-                "reference": "8e3e65757f8de6db1ac8d64ac6a02d871fd1aa46",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-components/zipball/5e22e0954c273f2c1577819d05bc334f5f5dc84d",
+                "reference": "5e22e0954c273f2c1577819d05bc334f5f5dc84d",
                 "shasum": ""
             },
             "require": {
@@ -46,7 +46,7 @@
                 "source": "https://github.com/makeitworkpress/wp-components/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-components/issues"
             },
-            "time": "2026-12-16T19:09:39+00:00"
+            "time": "2026-12-22T12:39:29+00:00"
         },
         {
             "name": "makeitworkpress/wp-config",
@@ -54,12 +54,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-config.git",
-                "reference": "700befbd829144634de8cf990556fe61ced18f2e"
+                "reference": "5307976dac2813f100d0863a572cfbc3dd177c67"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-config/zipball/700befbd829144634de8cf990556fe61ced18f2e",
-                "reference": "700befbd829144634de8cf990556fe61ced18f2e",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-config/zipball/5307976dac2813f100d0863a572cfbc3dd177c67",
+                "reference": "5307976dac2813f100d0863a572cfbc3dd177c67",
                 "shasum": ""
             },
             "require": {
@@ -85,10 +85,10 @@
             "description": "This class makes it easy to have multidimensional configurations which are editable.",
             "homepage": "https://github.com/makeitworkpress/wp-config",
             "support": {
-                "source": "https://github.com/makeitworkpress/wp-config/tree/master",
+                "source": "https://github.com/makeitworkpress/wp-config/tree/development",
                 "issues": "https://github.com/makeitworkpress/wp-config/issues"
             },
-            "time": "2026-12-16T16:02:55+00:00"
+            "time": "2026-12-19T19:16:32+00:00"
         },
         {
             "name": "makeitworkpress/wp-custom-fields",
@@ -180,12 +180,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-optimize.git",
-                "reference": "a9836cb49fdb535f85797f54e0ba588f6fd9769b"
+                "reference": "59a07b16c276a8afeaa229855f0bd023fae136f7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-optimize/zipball/a9836cb49fdb535f85797f54e0ba588f6fd9769b",
-                "reference": "a9836cb49fdb535f85797f54e0ba588f6fd9769b",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-optimize/zipball/59a07b16c276a8afeaa229855f0bd023fae136f7",
+                "reference": "59a07b16c276a8afeaa229855f0bd023fae136f7",
                 "shasum": ""
             },
             "require": {
@@ -211,10 +211,10 @@
             "description": "This class stores some common optimizations which can help clean up your WordPress theme.",
             "homepage": "https://github.com/makeitworkpress/wp-optimize",
             "support": {
-                "source": "https://github.com/makeitworkpress/wp-optimize/tree/master",
+                "source": "https://github.com/makeitworkpress/wp-optimize/tree/development",
                 "issues": "https://github.com/makeitworkpress/wp-optimize/issues"
             },
-            "time": "2026-12-16T16:04:23+00:00"
+            "time": "2026-12-19T19:15:46+00:00"
         },
         {
             "name": "makeitworkpress/wp-register",
@@ -222,12 +222,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-register.git",
-                "reference": "6bcb35bf6c112816f5cb9a130a7857c2a557cfd4"
+                "reference": "ec14635d0063a94969fd19d726449ea31ab70c35"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-register/zipball/6bcb35bf6c112816f5cb9a130a7857c2a557cfd4",
-                "reference": "6bcb35bf6c112816f5cb9a130a7857c2a557cfd4",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-register/zipball/ec14635d0063a94969fd19d726449ea31ab70c35",
+                "reference": "ec14635d0063a94969fd19d726449ea31ab70c35",
                 "shasum": ""
             },
             "require": {
@@ -253,10 +253,10 @@
             "description": "This class formats common WordPress registration actions in a wrapper, so you can easily register posts, taxonomies, menus, sidebards and widgets.",
             "homepage": "https://github.com/makeitworkpress/wp-register",
             "support": {
-                "source": "https://github.com/makeitworkpress/wp-register/tree/master",
+                "source": "https://github.com/makeitworkpress/wp-register/tree/development",
                 "issues": "https://github.com/makeitworkpress/wp-register/issues"
             },
-            "time": "2026-12-16T19:09:43+00:00"
+            "time": "2026-12-19T19:16:43+00:00"
         },
         {
             "name": "makeitworkpress/wp-router",
@@ -264,12 +264,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-router.git",
-                "reference": "092f749df8641cdd0e5393da5ec2cddf92b95652"
+                "reference": "678b0e2a35460bfb7a3d2bf5dd1ff15c2f64d6a9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-router/zipball/092f749df8641cdd0e5393da5ec2cddf92b95652",
-                "reference": "092f749df8641cdd0e5393da5ec2cddf92b95652",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-router/zipball/678b0e2a35460bfb7a3d2bf5dd1ff15c2f64d6a9",
+                "reference": "678b0e2a35460bfb7a3d2bf5dd1ff15c2f64d6a9",
                 "shasum": ""
             },
             "require": {
@@ -295,10 +295,10 @@
             "description": "This class allows to add basic routes for templates, extending WordPress templating capabilities.",
             "homepage": "https://github.com/makeitworkpress/wp-router",
             "support": {
-                "source": "https://github.com/makeitworkpress/wp-router/tree/master",
+                "source": "https://github.com/makeitworkpress/wp-router/tree/development",
                 "issues": "https://github.com/makeitworkpress/wp-router/issues"
             },
-            "time": "2026-12-16T16:08:55+00:00"
+            "time": "2026-12-19T19:16:09+00:00"
         },
         {
             "name": "makeitworkpress/wp-updater",
@@ -306,12 +306,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-updater.git",
-                "reference": "887ac19e1c07d33b2c5cdc89175519fe21961db7"
+                "reference": "8e2eb5d104fd2eb5fe2d7650470787e20245d301"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-updater/zipball/887ac19e1c07d33b2c5cdc89175519fe21961db7",
-                "reference": "887ac19e1c07d33b2c5cdc89175519fe21961db7",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-updater/zipball/8e2eb5d104fd2eb5fe2d7650470787e20245d301",
+                "reference": "8e2eb5d104fd2eb5fe2d7650470787e20245d301",
                 "shasum": ""
             },
             "require": {
@@ -320,9 +320,9 @@
             "default-branch": true,
             "type": "library",
             "autoload": {
-                "psr-4": {
-                    "MakeitWorkPress\\WP_Updater\\": "src"
-                }
+                "classmap": [
+                    "src/"
+                ]
             },
             "license": [
                 "GPL"
@@ -334,13 +334,13 @@
                     "homepage": "https://makeitwork.press"
                 }
             ],
-            "description": "Simple class to allow WordPress theme and plugin updates over Github or Gitlab",
+            "description": "Simple class to allow WordPress theme and plugin updates over GitHub, GitLab or custom sources",
             "homepage": "https://github.com/makeitworkpress/wp-updater",
             "support": {
-                "source": "https://github.com/makeitworkpress/wp-updater/tree/master",
+                "source": "https://github.com/makeitworkpress/wp-updater/tree/development",
                 "issues": "https://github.com/makeitworkpress/wp-updater/issues"
             },
-            "time": "2026-12-16T16:10:14+00:00"
+            "time": "2026-12-19T19:15:57+00:00"
         }
     ],
     "packages-dev": [],

@@ -18,9 +18,10 @@ add_action('wp_footer', function() use ($molecule) {
     echo '<script type="text/javascript">window[' . wp_json_encode('slider' . $molecule['attributes']['data']['id'], $flags) . '] = ' . wp_json_encode($molecule['options'], $flags) . ';</script>';
 });
 
-// Enqueue slider script
+// Enqueue the slider script and styles, which are only loaded when a slider is used. Styles enqueued here are printed in the footer.
 if (!wp_script_is('tinyslider-js') && apply_filters('components_slider_script', true)) {
     wp_enqueue_script('tinyslider-js');
+    wp_enqueue_style('tinyslider-css');
 }
 ?>
 
@@ -35,8 +36,6 @@ if (!wp_script_is('tinyslider-js') && apply_filters('components_slider_script', 
             $slide_atts = isset($slide['attributes']) ? $slide['attributes'] : [];
             $slide_atts = wp_parse_args($slide_atts, [
                 'class' => '',
-                'itemscope' => $molecule['schema'] ? 'itemscope' : false,
-                'itemtype' => $molecule['schema'] ? 'http://www.schema.org/CreativeWork' : false,
             ]);
             $slide_atts['class'] .= ' molecule-slide-wrapper';
 
@@ -53,7 +52,7 @@ if (!wp_script_is('tinyslider-js') && apply_filters('components_slider_script', 
                         <div class="molecule-slide-caption">
                             <?php
                                 foreach ($slide['atoms'] as $atom) {
-                                    MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                                    MakeitWorkPress\WP_Components\Build::nested($atom);
                                 }
                             ?>
                         </div>

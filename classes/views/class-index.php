@@ -156,26 +156,21 @@ class Index extends Base
             'style'     => is_search() ? 'list' : 'grid'
         ];
 
-        // Settings to determina what Microdata to show
+        // Post types for which structured data is disabled don't add their posts to it
         $type        = str_replace('_archive', '', $this->type);
-        $blog_types  = wf_get_blog_schema_post_types();
         $no_schema   = !empty($this->options['scheme_post_types_disable']) ? (array) $this->options['scheme_post_types_disable'] : [];
 
         $args = apply_filters('waterfall_archive_posts_args', [
             'attributes'        => [
-                'class'         => 'content archive-posts',
-                'itemtype'      => in_array($type, $blog_types) ? 'http://schema.org/Blog' : ''
+                'class'         => 'content archive-posts'
             ],
             'grid_gap'          => $this->layout['content_gap'] ? $this->layout['content_gap'] : 'default',
             'none'              => $this->layout['content_none'] ? $this->layout['content_none'] : __('Bummer! No posts have been found.', 'waterfall'),
             'post_properties'   => [
                 'appear'        => 'bottom',
                 'attributes'    => [
-                    'itemprop'  => in_array($type, $blog_types) ? 'blogPost' : '',
-                    'itemtype'  => in_array($type, $blog_types) ? 'http://schema.org/BlogPosting' : 'http://schema.org/CreativeWork',
                     'style'     => ['min-height' => $this->layout['content_height'] ? $this->layout['content_height'] . 'px' : '']
                 ],
-                'blog_schema'   => in_array($type, $blog_types) ? true : false,
                 'content_atoms' => $this->layout['content_content'] === 'none' ? [] : ['content' => ['atom' => 'content', 'properties' => ['type' => 'excerpt']]],
                 'footer_atoms'  => [
                     'button'    => [
@@ -194,7 +189,7 @@ class Index extends Base
                 'header_atoms'  => [
                     'title'     => [
                         'atom' => 'title',
-                        'properties' => ['attributes' => ['itemprop' => 'name', 'class' => 'entry-title'], 'tag' => 'h2', 'link' => 'post']
+                        'properties' => ['attributes' => ['class' => 'entry-title'], 'tag' => 'h2', 'link' => 'post']
                     ]
                 ],
                 'image'         => [

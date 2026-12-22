@@ -16,6 +16,20 @@ class Waterfall
     public $ajax;
 
     /**
+     * Contains the block theme object, which turns Waterfall into a block theme if this is enabled
+     *
+     * @access public
+     */
+    public $block_theme;
+
+    /**
+     * Contains the schema object, which adds the structured data of the theme as JSON-LD
+     *
+     * @access public
+     */
+    public $schema;
+
+    /**
      * Contains the configurations object, containing all configurations for this theme
      *
      * @access public
@@ -66,6 +80,9 @@ class Waterfall
         // Loads utilityFunctions and other static dependencies
         $this->require_dependencies();
 
+        // Turns the theme into a block theme, if enabled. This is done as early as possible, as WordPress checks this before the init hook
+        $this->block_theme = new Waterfall_Block_Theme();
+
         // Boot the updater
         $this->boot_updater();
 
@@ -80,6 +97,9 @@ class Waterfall
 
         // Setup the view - loading templates, components and modifiying the front-end
         $this->setup_view();
+
+        // Adds the structured data of the theme, such as the website and the main post, to the JSON-LD of the components
+        $this->schema = new Waterfall_Schema();
 
         // Setup WooCommerce related functions
         $this->setup_woocommerce();
@@ -272,6 +292,11 @@ class Waterfall
      */
     private function adapt_customizer()
     {
+        // The block theme does not use the customizer for its lay-out
+        if (wf_is_block_theme()) {
+            return;
+        }
+
         add_action(
             "customize_register",
             function ($wp_customize) {
@@ -481,8 +506,9 @@ class Waterfall
      */
     private function configure()
     {
-        // Load our basic configurations file
-        $lightbox = wf_get_data("customizer", "lightbox");
+        // Load our basic configurations file. The customizer settings, such as the lightbox, are not used by the block theme.
+        $block_theme = wf_is_block_theme();
+        $lightbox = $block_theme ? false : wf_get_data("customizer", "lightbox");
         $sidebars = wf_get_data("layout", "footer_sidebars")
             ? wf_get_data("layout", "footer_sidebars")
             : "third";
@@ -517,10 +543,16 @@ class Waterfall
                 "post_meta" => ["frame" => "meta", "fields" => $postmeta],
                 "options" => ["frame" => "options", "fields" => $options],
             ];
+
+            // The lay-out settings of posts are replaced by the templates of the site editor
+            if ($block_theme) {
+                unset($configurations["options"]["post_meta"]);
+            }
         }
 
         // The custom fields options are only loaded in admin or customizer contexts to ensure better front-end performance
-        if (is_customize_preview()) {
+        // The block theme uses the site editor instead of the customizer
+        if (is_customize_preview() && !$block_theme) {
             require_once get_template_directory() .
                 "/configurations/customizer.php";
 
@@ -636,6 +668,11 @@ class Waterfall
                         as $key => $options
                     ) {
                         if( $key === 'params' || ! isset($options['frame']) || ! isset($options['fields']) ) {
+                            continue;
+                        }
+
+                        // The block theme does not use the customizer, also not for settings added by plugins and child themes
+                        if( $options['frame'] === 'customizer' && wf_is_block_theme() ) {
                             continue;
                         }
 

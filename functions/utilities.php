@@ -123,6 +123,17 @@ function wf_get_theme_option($type = '', $keys = '', $prefix = '')
 }
 
 /**
+ * Whether Waterfall runs as a block theme, which is enabled under Theme Options, General.
+ * In that case the site editor manages the lay-out, with the block templates of the theme, instead of the customizer.
+ *
+ * @return  Boolean True if the block theme is enabled
+ */
+function wf_is_block_theme()
+{
+    return Waterfall_Block_Theme::is_enabled();
+}
+
+/**
  * Retrieves the post types that use the blog schema
  * The waterfall_blog_scheme_post_types filter is still supported, but deprecated in favour of waterfall_blog_schema_post_types
  *
@@ -133,7 +144,7 @@ function wf_get_blog_schema_post_types()
     $types = apply_filters('waterfall_blog_schema_post_types', ['post']);
 
     if (has_filter('waterfall_blog_scheme_post_types')) {
-        $types = apply_filters_deprecated('waterfall_blog_scheme_post_types', [$types], '3.1.1', 'waterfall_blog_schema_post_types');
+        $types = apply_filters_deprecated('waterfall_blog_scheme_post_types', [$types], '4.0.0', 'waterfall_blog_schema_post_types');
     }
 
     return $types;

@@ -1,15 +1,17 @@
 === Waterfall ===
 Contributors: makeitworkpress
 Requires at least: 6.9
-Tested up to: 7.0.4
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.1.1
+Stable tag: 4.0.0
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
 == Description ==
 
 Waterfall is a versatile theme with extensive settings in the customizer, from responsive logos and layouts for each post type to colors and typography.
+
+Waterfall can also be used as a block theme. With the Block Theme setting enabled, the whole site is edited in the site editor, with block templates that follow the default lay-out of the theme. The customizer is then no longer used for the lay-out, colors and typography.
 
 Waterfall works with the block editor and with Elementor, and supports WooCommerce, bbPress and The Events Calendar.
 
@@ -31,7 +33,12 @@ Waterfall does not use localStorage or cookies by default. If you add a Google A
 
 == Changelog ==
 
-= 3.1.1 =
+= 4.0.0 =
+* Added the Block Theme setting under Theme Settings, General. It turns Waterfall into a block theme, with templates and template parts for the site editor that follow the default lay-out of the theme and a theme.json with its colors and typography. The setting applies per site, also in a multisite network. With the setting disabled, the theme works as before.
+* With the block theme, the customizer settings of Waterfall and its plugins and the lay-out settings of posts are hidden and no longer applied. Their saved values are kept, and are used again when the block theme is disabled.
+* Added the wf_is_block_theme() function and the waterfall_block_theme filter.
+* Structured data is added as JSON-LD instead of microdata: one graph with the website, the organization or person, the webpage, the main post and the data of the components. The waterfall_singular_schema and waterfall_main_schema filters still determine the types. The Singular::structured_data() method no longer outputs anything.
+* Updated WP Components, with JSON-LD structured data and header, footer and section blocks with inner blocks.
 * Security: the multisite settings synchronization verifies its nonce and requires the manage_network_options capability.
 * Security: prevented PHP object injection when synchronizing post settings with Elementor, and escaped structured data, analytics ids and several texts.
 * Replaced Swipebox by a lightbox without dependencies. The swipebox script handle is removed.

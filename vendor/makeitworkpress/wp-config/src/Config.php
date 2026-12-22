@@ -75,9 +75,71 @@ class Config {
 
     /**
      * Deletes a certain set of configurations
-     * @todo To be developed. This method currently does not do anything.
+     * Without configurations, the complete type is removed. Otherwise, the given keys are removed from the type.
+     * Nested arrays are removed recursively, and values with numeric keys are removed from lists by their value.
+     * For example, delete( 'register', ['post_types' => ['book' => true]] ) only removes the book post type.
+     *
+     * @param string    $type               The subtype of configurations to delete from. Refers to a direct key within the configurations.
+     * @param array     $configurations     The configurations to delete
      */
-    public function delete( string $type, array $configurations ): void {
+    public function delete( string $type, array $configurations = [] ): void {
+
+        if( ! $type ) {
+            $this->doing_it_wrong( __FUNCTION__, __('Please define a configuration type', 'wp-config') );
+            return;
+        }
+
+        if( ! isset($this->configurations[$type]) ) {
+            return;
+        }
+
+        if( ! $configurations ) {
+            unset( $this->configurations[$type] );
+            return;
+        }
+
+        if( is_array($this->configurations[$type]) ) {
+            $this->configurations[$type] = $this->multi_delete( $this->configurations[$type], $configurations );
+        }
+
+    }
+
+    /**
+     * Removes keys or list values from a multidimensional array
+     *
+     * @param array $array      The array to remove from
+     * @param array $remove     The keys or values to remove
+     *
+     * @return array $array     The array without the removed keys and values
+     */
+    private function multi_delete( array $array, array $remove ): array {
+
+        $is_list = false;
+
+        foreach( $remove as $key => $value ) {
+
+            // Values in lists are removed by their value
+            if( is_integer($key) ) {
+                foreach( $array as $array_key => $element ) {
+                    if( is_integer($array_key) && $element === $value ) {
+                        unset( $array[$array_key] );
+                        $is_list = true;
+                    }
+                }
+            } elseif( is_array($value) && $value && isset($array[$key]) && is_array($array[$key]) ) {
+                $array[$key] = $this->multi_delete( $array[$key], $value );
+            } else {
+                unset( $array[$key] );
+            }
+
+        }
+
+        // Lists are reindexed after removing values
+        if( $is_list && $array === array_filter($array, 'is_integer', ARRAY_FILTER_USE_KEY) ) {
+            $array = array_values( $array );
+        }
+
+        return $array;
 
     }    
 
@@ -114,12 +176,14 @@ class Config {
         $array = [];
 
         // Loop through our multidimensional array
-        foreach( [$default, $args] as $elements ) {
+        foreach( [$default, $args] as $index => $elements ) {
             foreach( $elements as $key => $element ) {
 
-                // If we have numbered keys
+                // If we have numbered keys, the element is added, unless the same element already exists (so adding the same list twice does not duplicate it)
                 if( is_integer($key) ) {
-                    $array[] = $element;
+                    if( $index === 0 || ! in_array($element, $array, true) ) {
+                        $array[] = $element;
+                    }
                 } elseif( isset( $array[$key] ) && is_array( $array[$key] ) && is_array( $element ) ) {
                     $array[$key] = $this->multi_parse_args( $element, $array[$key] );
                 } else {

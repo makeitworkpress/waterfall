@@ -20,7 +20,7 @@
         ?>
 
 	</head>
-	<body <?php body_class(); ?> itemscope="itemscope" itemtype="http://www.schema.org/WebPage">
+	<body <?php body_class(); ?>>
         <?php wp_body_open(); ?>
 
         <?php

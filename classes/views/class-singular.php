@@ -136,62 +136,24 @@ class Singular extends Base
             ]
         ]);
 
-        // Main Microscheme
+        // Structured data. The post types without structured data don't add it to the components.
         $this->blog_types   = wf_get_blog_schema_post_types();
         $this->no_schema    = wf_get_data('options', 'scheme_post_types_disable') ? (array) wf_get_data('options', 'scheme_post_types_disable') : [];
-        $this->schema       = in_array($this->type, $this->blog_types) ? 'itemprop="blogPost" itemscope="itemscope" itemtype="http://schema.org/BlogPosting"' : 'itemscope="itemscope" itemtype="http://schema.org/CreativeWork"';
 
-        // Clear schema if it is not allowed, otherwise proceed and filter
-        $this->schema       = in_array($this->type, $this->no_schema) ? '' : apply_filters('waterfall_singular_schema', $this->schema);
+        // Microdata is replaced by JSON-LD, see Waterfall_Schema. The property remains empty for templates that still print it.
+        $this->schema       = '';
 
         // Set-up the post class
         $this->post_class   = esc_attr(implode(' ', get_post_class('', $post)));
     }
 
     /**
-     * Displays structured data for single types
+     * Displayed the structured data of the post as microdata. The structured data is now added as JSON-LD by Waterfall_Schema.
+     *
+     * @deprecated 4.0.0 Kept for (child theme) templates that still call it.
      */
     public function structured_data()
     {
-
-        // This only counts for types that may have this kind of microdata
-        if (!in_array($this->type, $this->blog_types)) {
-            return;
-        }
-
-        // If schemes are disabled for this post type, return
-        if (in_array($this->type, $this->no_schema)) {
-            return;
-        }
-
-        global $post;
-
-        // Use the logo from the site identity, or the logo as saved by older versions
-        $logo_id    = get_theme_mod('custom_logo') ? get_theme_mod('custom_logo') : wf_get_data('customizer', 'logo');
-        $logo       = is_numeric($logo_id) ? wp_get_attachment_image_url($logo_id, 'full') : '';
-        $image      = has_post_thumbnail($post) ? get_the_post_thumbnail_url($post, 'full') : $logo;
-
-?>
-        <span class="components-structured-data" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person">
-            <meta itemprop="name" content="<?php echo esc_attr(get_the_author()); ?>">
-        </span>
-        <span class="components-structured-data" itemprop="publisher" itemscope="itemscope" itemtype="http://schema.org/Organization">
-            <meta itemprop="name" content="<?php echo esc_attr(get_bloginfo('name', 'display')); ?>">
-            <?php if ($logo) { ?>
-                <span itemprop="logo" itemscope="itemscope" itemtype="http://schema.org/ImageObject">
-                    <meta itemprop="contentUrl" content="<?php echo esc_url($logo); ?>">
-                    <meta itemprop="url" content="<?php echo esc_url(home_url()); ?>">
-                </span>
-            <?php } ?>
-        </span>
-        <meta itemprop="mainEntityOfPage" content="<?php the_permalink(); ?>" />
-        <meta itemprop="datePublished" content="<?php echo esc_attr(get_the_date('c')); ?>" />
-        <meta itemprop="dateModified" content="<?php echo esc_attr(get_the_modified_date('c')); ?>" />
-        <?php if ($image) { ?>
-            <meta itemprop="image" content="<?php echo esc_url($image); ?>" />
-        <?php } ?>
-        <meta itemprop="name headline" content="<?php the_title_attribute(); ?>" />
-<?php
     }
 
     /**
@@ -240,7 +202,7 @@ class Singular extends Base
             $args['atoms']['title'] = [
                 'atom'          => 'title',
                 'properties'    => [
-                    'attributes'    => ['class' => 'entry-title', 'itemprop' => 'name headline'],
+                    'attributes'    => ['class' => 'entry-title'],
                     'schema'        => in_array($this->type, $this->no_schema) ? false : true,
                     'tag'           => 'h1'
                 ]

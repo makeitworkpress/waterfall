@@ -686,8 +686,8 @@ msgid "Disable jQuery Migrate"
 msgstr "JQuery Migrate uitschakelen"
 
 #: configurations/options.php:121
-msgid "Disable Microdata"
-msgstr "Microdata uitschakelen"
+msgid "Disable Structured Data"
+msgstr "Gestructureerde data uitschakelen"
 
 #: configurations/postmeta.php:139
 msgid "Disable page footer"
@@ -2740,10 +2740,12 @@ msgstr "De ruimte tussen de Sidebars"
 #: configurations/options.php:31
 msgid ""
 "The general settings for the theme. Are you looking for lay-out options? "
-"Those can be found in the Customizer."
+"Those can be found in the Customizer, or in the site editor if the block "
+"theme is enabled."
 msgstr ""
 "De algemene instellingen voor het thema. Ben je op zoek naar lay-out "
-"instellingen? Deze staan in de Customizer."
+"instellingen? Deze staan in de Customizer, of in de site-editor als het "
+"blokthema is ingeschakeld."
 
 #: configurations/postmeta.php:72
 msgid ""
@@ -2892,12 +2894,13 @@ msgstr "Deze kleur is van toepassing op het standaard mobiele menu."
 #| "This determines what microdata is used for the website logo, usually "
 #| "representing the organization. Select none to discard."
 msgid ""
-"This determines what structured data is used for the website logo, usually "
-"representing the organization. Select none to discard."
+"Whether the website represents an organization or a person in the "
+"structured data (JSON-LD), with the name and logo of the site. Select none "
+"to leave it out."
 msgstr ""
-"Dit bepaalt welke gestructureerde data er wordt gebruikt voor het website-"
-"logo, dat meestal de organisatie vertegenwoordigt. Selecteer geen om uit te "
-"schakelen."
+"Of de website een organisatie of een persoon vertegenwoordigt in de "
+"gestructureerde data (JSON-LD), met de naam en het logo van de site. Kies "
+"geen om dit weg te laten."
 
 #: configurations/options.php:135
 msgid ""
@@ -2927,8 +2930,12 @@ msgstr "Dit logo wordt gebruikt als je een transparante header hebt."
 
 #: configurations/options.php:118
 #| msgid "This removes the microdata for the selected post types."
-msgid "This removes the Structured data for the selected post types."
-msgstr "Dit verwijdert de microdata voor de geselecteerde post-types."
+msgid ""
+"Removes the structured data (JSON-LD) of the selected post types, for "
+"example if a plugin already adds it."
+msgstr ""
+"Verwijdert de gestructureerde data (JSON-LD) van de geselecteerde post-types, "
+"bijvoorbeeld als een plugin deze al toevoegt."
 
 #: configurations/options.php:76
 msgid ""
@@ -3249,3 +3256,43 @@ msgstr "Youtube"
 #: configurations/customizer/general.php:130
 msgid "Youtube Channel Url"
 msgstr "Url van Youtube kanaal"
+
+#: configurations/options.php:36
+msgid "Block Theme"
+msgstr "Blokthema"
+
+#: configurations/options.php:41
+msgid "Enable the block theme"
+msgstr "Blokthema inschakelen"
+
+#: configurations/options.php:34
+msgid ""
+"Turns Waterfall into a block theme. The lay-out of the whole site is then "
+"edited with the templates in the site editor, under Appearance, Editor. The "
+"lay-out, color, typography and social media settings of the customizer and "
+"the lay-out settings of posts are no longer used. Your existing settings are "
+"kept, and are used again when you disable this."
+msgstr ""
+"Maakt van Waterfall een blokthema. De lay-out van de hele site bewerk je dan "
+"met de sjablonen in de site-editor, onder Weergave, Editor. De instellingen "
+"voor lay-out, kleuren, typografie en social media in de Customizer en de "
+"lay-out instellingen van berichten worden dan niet meer gebruikt. Je "
+"bestaande instellingen blijven bewaard en worden weer gebruikt als je dit "
+"uitschakelt."
+
+#: classes/class-waterfall-block-theme.php:138
+msgctxt "Template name"
+msgid "Index"
+msgstr "Index"
+
+#: classes/class-waterfall-block-theme.php:139
+msgid "Displays posts, and is used when no other template is available."
+msgstr "Toont berichten, en wordt gebruikt als er geen ander sjabloon beschikbaar is."
+
+#: classes/class-waterfall-block-theme.php:170
+msgid "Nothing Found"
+msgstr "Niets gevonden"
+
+#: classes/class-waterfall-block-theme.php:171
+msgid "The title section of pages that are not found, with a search form."
+msgstr "De titelsectie van pagina's die niet gevonden zijn, met een zoekformulier."

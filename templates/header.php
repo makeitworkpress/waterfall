@@ -20,7 +20,7 @@
         ?>
 
 	</head>
-	<body <?php body_class(); ?> itemscope="itemscope" itemtype="http://www.schema.org/WebPage">
+	<body <?php body_class(); ?>>
 
         <?php wp_body_open(); ?>
 
@@ -40,6 +40,6 @@
             
             ?>
 
-            <main class="main" itemscope="itemscope" itemtype="<?php echo esc_attr(wf_get_main_schema()); ?>">
+            <main class="main">
                 
                 <?php do_action('waterfall_main_content_begin'); ?>
