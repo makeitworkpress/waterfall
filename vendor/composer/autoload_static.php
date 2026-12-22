@@ -9,7 +9,6 @@ class ComposerStaticInit77ae390311dde6c9f67aa0a6c3dbae1b
     public static $prefixLengthsPsr4 = array (
         'M' =>
         array (
-            'MakeitWorkPress\\WP_Updater\\' => 27,
             'MakeitWorkPress\\WP_Router\\' => 26,
             'MakeitWorkPress\\WP_Register\\' => 28,
             'MakeitWorkPress\\WP_Optimize\\' => 28,
@@ -21,10 +20,6 @@ class ComposerStaticInit77ae390311dde6c9f67aa0a6c3dbae1b
     );
 
     public static $prefixDirsPsr4 = array (
-        'MakeitWorkPress\\WP_Updater\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/makeitworkpress/wp-updater/src',
-        ),
         'MakeitWorkPress\\WP_Router\\' =>
         array (
             0 => __DIR__ . '/..' . '/makeitworkpress/wp-router/src',
@@ -57,6 +52,10 @@ class ComposerStaticInit77ae390311dde6c9f67aa0a6c3dbae1b
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'MakeitWorkPress\\WP_Updater\\Boot' => __DIR__ . '/..' . '/makeitworkpress/wp-updater/src/Boot.php',
+        'MakeitWorkPress\\WP_Updater\\Plugin_Updater' => __DIR__ . '/..' . '/makeitworkpress/wp-updater/src/Plugin-Updater.php',
+        'MakeitWorkPress\\WP_Updater\\Theme_Updater' => __DIR__ . '/..' . '/makeitworkpress/wp-updater/src/Theme-Updater.php',
+        'MakeitWorkPress\\WP_Updater\\Updater' => __DIR__ . '/..' . '/makeitworkpress/wp-updater/src/Updater.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

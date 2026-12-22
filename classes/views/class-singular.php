@@ -51,7 +51,7 @@ class Singular extends Base
 
         // The type: determines what data to load!
         global $post;
-        $this->type         = $post->post_type;
+        $this->type         = isset($post->post_type) ? $post->post_type : '';
 
         $this->networks     = apply_filters(
             'waterfall_social_share_networks',
@@ -136,54 +136,24 @@ class Singular extends Base
             ]
         ]);
 
-        // Main Microscheme
-        $this->blog_types   = apply_filters('waterfall_blog_schema_post_types', ['post']);
-        $this->no_schema    = wf_get_data('options', 'scheme_post_types_disable') ? wf_get_data('options', 'scheme_post_types_disable') : [];
-        $this->schema       = in_array($this->type, $this->blog_types) ? 'itemprop="blogPost" itemscope="itemscope" itemtype="http://schema.org/BlogPosting"' : 'itemscope="itemscope" itemtype="http://schema.org/CreativeWork"';
+        // Structured data. The post types without structured data don't add it to the components.
+        $this->blog_types   = wf_get_blog_schema_post_types();
+        $this->no_schema    = wf_get_data('options', 'scheme_post_types_disable') ? (array) wf_get_data('options', 'scheme_post_types_disable') : [];
 
-        // Clear schema if it is not allowed, otherwise proceed and filter
-        $this->schema       = in_array($this->type, $this->no_schema) ? '' : apply_filters('waterfall_singular_schema', $this->schema);
+        // Microdata is replaced by JSON-LD, see Waterfall_Schema. The property remains empty for templates that still print it.
+        $this->schema       = '';
 
         // Set-up the post class
-        $this->post_class   = esc_attr(implode(' ', get_post_class('', $post->ID)));
+        $this->post_class   = esc_attr(implode(' ', get_post_class('', $post)));
     }
 
     /**
-     * Displays structured data for single types
+     * Displayed the structured data of the post as microdata. The structured data is now added as JSON-LD by Waterfall_Schema.
+     *
+     * @deprecated 4.0.0 Kept for (child theme) templates that still call it.
      */
     public function structured_data()
     {
-
-        // This only counts for types that may have this kind of microdata
-        if (!in_array($this->type, $this->blog_types)) {
-            return;
-        }
-
-        // If schemes are disabled for this post type, return
-        if (in_array($this->type, $this->no_schema)) {
-            return;
-        }
-
-        global $post;
-        $logo = isset($this->customizer['logo']) && is_numeric($this->customizer['logo']) ? wp_get_attachment_image_url($this->customizer['logo'], 'full') : get_template_directory_uri() . '/assets/img/waterfall.png';
-
-?>
-        <span class="components-structured-data" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person">
-            <meta itemprop="name" content="<?php the_author(); ?>">
-        </span>
-        <span class="components-structured-data" itemprop="publisher" itemscope="itemscope" itemtype="http://schema.org/Organization">
-            <meta itemprop="name" content="<?php bloginfo('name'); ?>">
-            <span itemprop="logo" itemscope="itemscope" itemtype="http://schema.org/ImageObject">
-                <meta itemprop="contentUrl" content="<?php echo $logo; ?>">
-                <meta itemprop="url" content="<?php echo esc_url(home_url()); ?>">
-            </span>
-        </span>
-        <meta itemprop="mainEntityOfPage" content="<?php the_permalink(); ?>" />
-        <meta itemprop="datePublished" content="<?php the_date('c') ?>" />
-        <meta itemprop="dateModified" content="<?php the_modified_date('c') ?>" />
-        <meta itemprop="image" content="<?php echo has_post_thumbnail($post) ? get_the_post_thumbnail_url($post, 'full') : $logo; ?>" />
-        <meta itemprop="name headline" content="<?php the_title(); ?>" />
-<?php
     }
 
     /**
@@ -207,6 +177,7 @@ class Singular extends Base
          */
         $args = [
             'align'         => $this->layout['header_align'] ? $this->layout['header_align'] : 'left',
+            'atoms'         => [],
             'attributes'    => ['class' => 'main-header entry-header singular-header'],
             'container'     => $this->layout['header_width'] === 'full' ? false : true,
             'height'        => $this->layout['header_height'] ? $this->layout['header_height'] : 'quarter',
@@ -231,7 +202,7 @@ class Singular extends Base
             $args['atoms']['title'] = [
                 'atom'          => 'title',
                 'properties'    => [
-                    'attributes'    => ['class' => 'entry-title', 'itemprop' => 'name headline'],
+                    'attributes'    => ['class' => 'entry-title'],
                     'schema'        => in_array($this->type, $this->no_schema) ? false : true,
                     'tag'           => 'h1'
                 ]
@@ -287,7 +258,7 @@ class Singular extends Base
         }
 
         // Subtitle  
-        if ($this->meta['page_header_subtitle']) {
+        if (!empty($this->meta['page_header_subtitle'])) {
             $args['atoms']['description'] = [
                 'atom'              => 'description',
                 'properties'        => [
@@ -303,7 +274,7 @@ class Singular extends Base
             $args['atoms']['buttons_open'] = ['atom' => 'string', 'properties' => ['string' => '<div class="main-header-buttons">']];
 
             foreach ($this->meta['page_header_buttons'] as $key => $button) {
-                if (!$button['link'] || !$button['text']) {
+                if (empty($button['link']) || empty($button['text'])) {
                     continue;
                 }
                 $args['atoms']['button_' . $key] = [
@@ -334,7 +305,7 @@ class Singular extends Base
         } elseif ($featured === 'after') {
             $args['atoms']['image'] = ['atom' => 'image', 'properties' => $featuredArgs];
         } elseif ($featured === 'background') {
-            $args['background']     = get_the_post_thumbnail_url(null, $this->layout['header_size']);
+            $args['background']     = get_the_post_thumbnail_url(null, $this->layout['header_size'] ? $this->layout['header_size'] : 'full');
         }
 
         if ($this->layout['header_share']) {
@@ -345,7 +316,7 @@ class Singular extends Base
 
             // Networks should be enabled
             foreach ($this->networks as $network) {
-                if ($this->layout['share_' . $network]) {
+                if (!empty($this->layout['share_' . $network])) {
                     $args['atoms']['share']['properties']['enabled'][] = $network;
                 }
             }
@@ -473,16 +444,16 @@ class Singular extends Base
              * This looks for taxonomies/terms attached to the post and loads these based on these terms
              * If ElasticPress is installed on this site, it uses elasticpress to search for posts
              */
-            if (function_exists('ep_find_related') && $this->options['enable_elastic_related']) {
-                $related                = ep_find_related($post->ID, $this->layout['related_number']);
+            if (function_exists('ep_find_related') && !empty($this->options['enable_elastic_related'])) {
+                $related                = ep_find_related($post->ID, $query['posts_per_page']);
 
-                // Related posts can be found
-                if (is_array($related)) {
+                // Related posts can be found. An empty post__in would return all posts.
+                if (is_array($related) && $related) {
                     $elastic                = true;
                     $posts                  = [];
 
-                    foreach ($related as $post) {
-                        $posts[] = $post->ID;
+                    foreach ($related as $related_post) {
+                        $posts[] = $related_post->ID;
                     }
 
                     $query['post__in']      = $posts;
@@ -503,7 +474,7 @@ class Singular extends Base
 
                         $terms = get_the_terms($post->ID, $taxonomy);
 
-                        if ($terms) {
+                        if ($terms && !is_wp_error($terms)) {
                             $termIDs = [];
                             foreach ($terms as $term) {
                                 $termIDs[] = $term->term_id;
@@ -586,8 +557,8 @@ class Singular extends Base
             $prev = $this->layout['related_pagination_prev'] ? $this->layout['related_pagination_prev'] : __('&lsaquo; Previous Article', 'waterfall');
 
             $args = apply_filters('waterfall_related_paginate_args', [
-                'next' => '<span>' . $next . '</span>%title',
-                'prev' => '<span>' . $prev . '</span>%title',
+                'next' => '<span>' . wp_kses_post($next) . '</span>%title',
+                'prev' => '<span>' . wp_kses_post($prev) . '</span>%title',
                 'type' => 'post'
             ]);
             WP_Components\Build::atom('pagination', $args);
@@ -609,6 +580,7 @@ class Singular extends Base
 
         // Default arguments
         $args = [
+            'atoms'         => [],
             'attributes'    => ['class' => 'main-footer entry-footer singular-footer'],
             'container'     => $this->layout['footer_width'] === 'full' ? false : true
         ];
@@ -622,7 +594,7 @@ class Singular extends Base
 
             // Networks should be enabled
             foreach ($this->networks as $network) {
-                if ($this->layout['share_' . $network]) {
+                if (!empty($this->layout['share_' . $network])) {
                     $args['atoms']['share']['properties']['enabled'][] = $network;
                 }
             }
@@ -661,7 +633,7 @@ class Singular extends Base
             // Adjust the reply title
             if ($this->layout['footer_comments_reply']) {
                 add_filter('comment_form_defaults', function ($defaults) {
-                    $defaults['title_reply'] = $this->layout['footer_comments_reply'];
+                    $defaults['title_reply'] = wp_kses_post($this->layout['footer_comments_reply']);
                     return $defaults;
                 });
             }

@@ -65,8 +65,17 @@ class Waterfall_View extends Waterfall_Base {
             ['excerpt_length', 'modify_excerpt_length', 999],
         ];
 
-        // Modify the template folders and hierarchy
-        $this->modify_template_folder();
+        // The block theme uses the block templates and the site editor, instead of the PHP templates and customizer settings
+        if (wf_is_block_theme()) {
+            $this->actions = [
+                ['wp_head', 'wp_head_analytics', 20, 0],
+                ['wp_footer', 'wp_footer_analytics', 20, 0]
+            ];
+            $this->filters = [];
+        } else {
+            // Modify the template folders and hierarchy. Block templates are found by the names of the default hierarchy.
+            $this->modify_template_folder();
+        }
 
         // Extend theme support
         $this->theme_support();
@@ -90,12 +99,31 @@ class Waterfall_View extends Waterfall_Base {
                 $foldered_templates = [];
 
                 foreach ($templates as $template) {
-                    $foldered_templates[] = 'templates/' . $template;
+                    // Selectable page templates, such as our empty page, already include the templates folder
+                    $foldered_templates[] = strpos($template, 'templates/') === 0 ? $template : 'templates/' . $template;
                 }
 
                 return $foldered_templates;
             });
         }
+    }
+
+    /**
+     * Formats a dimension from the customizer so it can be safely used within a style tag
+     *
+     * @param   mixed           $dimension  The saved dimension, an array with an amount and unit
+     * @return  array|false     $dimension  The formatted dimension, or false if there is no (valid) dimension
+     */
+    private function format_dimension($dimension)
+    {
+
+        if (empty($dimension['amount']) || empty($dimension['unit']) || !is_numeric($dimension['amount'])) {
+            return false;
+        }
+
+        $unit = preg_replace('/[^a-z%]/i', '', $dimension['unit']);
+
+        return $unit ? ['amount' => $dimension['amount'] + 0, 'unit' => $unit] : false;
     }
 
     /**
@@ -105,9 +133,9 @@ class Waterfall_View extends Waterfall_Base {
     public function wp_head_header_height()
     {
 
-        $height = wf_get_data('layout', 'header_height');
+        $height = $this->format_dimension(wf_get_data('layout', 'header_height'));
 
-        if (isset($height['amount']) && $height['amount'] && $height['unit']) {
+        if ($height) {
 
             echo '<style type="text/css" id="waterfall-header-height"> 
                 .molecule-header-atoms .atom-logo img {
@@ -130,12 +158,17 @@ class Waterfall_View extends Waterfall_Base {
     {
 
         $styles     = '';
-        $width      = wf_get_data('layout', 'layout_width');
+        $width      = $this->format_dimension(wf_get_data('layout', 'layout_width'));
 
-        if (isset($width['amount']) && $width['amount'] && $width['unit']) {
+        if ($width) {
 
             /** For Elementor, dynamic container widths */
             if (did_action('elementor/loaded')) {
+
+                // Width for boxed flexbox containers, see assets/less/plugins/elementor.less
+                $styles .= 'body.waterfall-elementor-align-enabled {
+                    --waterfall-elementor-width:' . $width['amount'] . $width['unit'] . ';
+                }';
 
                 // Width for elements with no gap
                 $styles .= '.waterfall-elementor-align-enabled .elementor-top-section.elementor-section-boxed > .elementor-column-gap-no {
@@ -195,12 +228,12 @@ class Waterfall_View extends Waterfall_Base {
 
         if ($analytics['analytics']) {
             echo '<!-- Global site tag (gtag.js) - Google Analytics -->
-            <script async="async" src="https://www.googletagmanager.com/gtag/js?id=' . esc_attr($analytics['analytics']) . '"></script>
+            <script async="async" src="https://www.googletagmanager.com/gtag/js?id=' . esc_attr(rawurlencode($analytics['analytics'])) . '"></script>
             <script>
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag("js", new Date());
-                gtag("config", "' . esc_attr($analytics['analytics']) . '", {"anonymize_ip": true });
+                gtag("config", "' . esc_js($analytics['analytics']) . '", {"anonymize_ip": true });
             </script>';
         }
     }
@@ -304,18 +337,17 @@ class Waterfall_View extends Waterfall_Base {
 
             $type               = isset($wp_query->queried_object->post_type) ? $wp_query->queried_object->post_type : 'post';
 
-            // WooCommerce sidebar
+            // The settings of products are in the WooCommerce settings, and those of forums, topics and replies in the bbPress settings
             if (function_exists('is_product') && is_product()) {
-                $sidebar        = wf_get_data('woocommerce', $type . '_sidebar_position');
-                // bbPress sidebar
-            } elseif (class_exists('bbPress') && (is_singular('forum') || is_singular('topic'))) {
-                $sidebar        = wf_get_data('bbpress', $type . '_sidebar_position');
-                // Default sidebars
+                $context        = 'woocommerce';
+            } elseif (class_exists('bbPress') && is_singular(['forum', 'topic', 'reply'])) {
+                $context        = 'bbpress';
             } else {
-                $sidebar        = wf_get_data('layout', $type . '_sidebar_position');
+                $context        = 'layout';
             }
 
-            $content_width      = wf_get_data('layout', $type . '_content_width');
+            $sidebar            = wf_get_data($context, $type . '_sidebar_position');
+            $content_width      = wf_get_data($context, $type . '_content_width');
 
             // Posts or pages with an overlay and adjustable width
             if ($data['meta']['page_header_overlay']) {

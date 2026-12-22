@@ -6,7 +6,24 @@ export const OptionsLayout = (framework) => {
         return;
     }
 
-    const scrollHeader = framework.querySelector('.wpcf-notifications') as HTMLElement;
+    // Restoring a section or resetting all settings can't be undone, so these buttons ask for a confirmation first
+    const form = framework.closest('form');
+    const confirmButtons = (form || framework).querySelectorAll('[data-wpcf-confirm]') as NodeListOf<HTMLElement>;
+
+    confirmButtons.forEach(button => {
+        button.addEventListener('click', (event) => {
+            if (! window.confirm(button.dataset.wpcfConfirm || '')) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    const scrollHeader = framework.querySelector('.wpcf-notifications') as HTMLElement | null;
+
+    if (! scrollHeader) {
+        return;
+    }
+
     const scrollWidth = scrollHeader.offsetWidth;
     let scrollPosition = 0;
 

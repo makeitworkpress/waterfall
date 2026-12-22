@@ -1,0 +1,20 @@
+// main: waterfall.less
+
+/**
+ * Styles for the block theme, which wraps the templates in .wp-site-blocks instead of .wrapper.
+ */
+.wp-site-blocks {
+    max-width: 100%;
+    overflow: hidden;
+
+    // The header, main content and footer connect, as within the classic theme
+    > * {
+        margin-block-end: 0;
+        margin-block-start: 0;
+    }
+}
+
+// The header is wrapped by its template part, so the content below a transparent header gets the same space as within the classic theme
+.wp-block-template-part:has(> .molecule-header-transparent) ~ .main .main-header {
+    padding-top: 80px + @grid-space;
+}

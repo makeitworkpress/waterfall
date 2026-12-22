@@ -3,7 +3,7 @@
         'name' => 'makeitworkpress/waterfall',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'c1872246bacf0ada7479d7a441f11c6cccf76605',
+        'reference' => '48c92ee48d9b82e5f7891e05a7d7eb65bf80546f',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'makeitworkpress/waterfall' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'c1872246bacf0ada7479d7a441f11c6cccf76605',
+            'reference' => '48c92ee48d9b82e5f7891e05a7d7eb65bf80546f',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -22,7 +22,7 @@
         'makeitworkpress/wp-components' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '66c453763036521ce96da80b8ac3c72a8f57658f',
+            'reference' => 'a43236acdf8900f3e4f5d816272ce59e2b8a0b38',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-components',
             'aliases' => array(
@@ -33,7 +33,7 @@
         'makeitworkpress/wp-config' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '91a3739cf7cb193994e333b7f62c5333b83b88ec',
+            'reference' => '5307976dac2813f100d0863a572cfbc3dd177c67',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-config',
             'aliases' => array(
@@ -44,7 +44,7 @@
         'makeitworkpress/wp-custom-fields' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '901e56643b9fb2d71dadf7a826eccc13dfcc5a8b',
+            'reference' => '543cf5e650b05050a1e568dccd6a601876216d76',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-custom-fields',
             'aliases' => array(
@@ -55,7 +55,7 @@
         'makeitworkpress/wp-enqueue' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '93c29cb5329a43efb6a25903b5edc8e48d06960f',
+            'reference' => 'c2817535e1e4025b9d497766f86b6644a3d487ea',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-enqueue',
             'aliases' => array(
@@ -66,7 +66,7 @@
         'makeitworkpress/wp-optimize' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'b86c595c5a2bf1a66e7f874ec0983ea088901a7d',
+            'reference' => '59a07b16c276a8afeaa229855f0bd023fae136f7',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-optimize',
             'aliases' => array(
@@ -77,7 +77,7 @@
         'makeitworkpress/wp-register' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'b686e2f2514a23a77cf4dc8670c9e690c4fdf333',
+            'reference' => 'ec14635d0063a94969fd19d726449ea31ab70c35',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-register',
             'aliases' => array(
@@ -88,7 +88,7 @@
         'makeitworkpress/wp-router' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '8002cb17fdd056b675b1c43a64b3b84777837a46',
+            'reference' => '678b0e2a35460bfb7a3d2bf5dd1ff15c2f64d6a9',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-router',
             'aliases' => array(
@@ -99,7 +99,7 @@
         'makeitworkpress/wp-updater' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'b2af161e71aa2f37dba39ddf1c165e710002d7b5',
+            'reference' => '8e2eb5d104fd2eb5fe2d7650470787e20245d301',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-updater',
             'aliases' => array(

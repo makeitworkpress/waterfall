@@ -58,10 +58,12 @@ class Waterfall_Data {
      */
     private function load_data() {
 
-        // Default values
+        $options = get_option('waterfall_options');
+
+        // Default values. The option does not exist on new installations.
         $this->data = [
             'meta'          => [],
-            'options'       => get_option('waterfall_options'),
+            'options'       => is_array($options) ? $options : [],
         ];
 
         // Customizer data
@@ -77,12 +79,14 @@ class Waterfall_Data {
      */
     public function load_customizer_data() {
 
-        $mods = get_theme_mods();
+        // The block theme does not use the customizer, so its saved settings have no effect. They are kept for when the block theme is disabled.
+        $mods = Waterfall_Block_Theme::is_enabled() ? [] : get_theme_mods();
 
         // Customizer values
         foreach( ['colors', 'customizer', 'layout', 'typography', 'woocommerce', 'bbpress'] as $key ) {
             $mod = in_array($key, ['woocommerce', 'bbpress']) ? $key : 'waterfall_' . $key; // Most of the mods have waterfall_ before, except for woocommerce mods
-            $this->data[$key] = isset($mods[$mod]) ? apply_filters( "theme_mod_{$mod}", $mods[$mod]) : apply_filters( "theme_mod_{$mod}", []);
+            $values = apply_filters( "theme_mod_{$mod}", isset($mods[$mod]) ? $mods[$mod] : [] );
+            $this->data[$key] = is_array($values) ? $values : [];
         }
 
     }
@@ -113,7 +117,8 @@ class Waterfall_Data {
     public function load_meta() {
 
         if( is_singular() ) {
-            $this->data['meta'] = get_post_meta( get_the_ID(), 'waterfall_meta', true);
+            $meta = get_post_meta( get_the_ID(), 'waterfall_meta', true);
+            $this->data['meta'] = is_array($meta) ? $meta : [];
         }
         
     }

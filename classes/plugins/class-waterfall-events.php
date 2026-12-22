@@ -28,6 +28,11 @@ class Waterfall_Events extends Waterfall_Base {
      */
     public function locate_template($template) {
 
+        // Other plugins may return an empty template
+        if( ! is_string($template) ) {
+            return $template;
+        }
+
         if( strpos($template, 'the-events-calendar/src/views/v2/default-template.php') || strpos($template, 'the-events-calendar\src\views\v2\default-template.php') ) {
 
             // Use the custom theme template

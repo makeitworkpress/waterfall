@@ -7,4 +7,8 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
+    'MakeitWorkPress\\WP_Updater\\Boot' => $vendorDir . '/makeitworkpress/wp-updater/src/Boot.php',
+    'MakeitWorkPress\\WP_Updater\\Plugin_Updater' => $vendorDir . '/makeitworkpress/wp-updater/src/Plugin-Updater.php',
+    'MakeitWorkPress\\WP_Updater\\Theme_Updater' => $vendorDir . '/makeitworkpress/wp-updater/src/Theme-Updater.php',
+    'MakeitWorkPress\\WP_Updater\\Updater' => $vendorDir . '/makeitworkpress/wp-updater/src/Updater.php',
 );

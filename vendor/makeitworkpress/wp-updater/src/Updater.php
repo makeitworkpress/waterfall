@@ -168,7 +168,7 @@ abstract class Updater {
             $repository = $this->get_repository( $url );
 
             if( ! $repository ) {
-                $this->error = new WP_Error( 'wrong', sprintf( __('WP Updater: your GitHub repository (%s) is not properly formatted. Please use https://github.com/owner/repository.', 'wp-updater'), $source ) );
+                $this->error = new WP_Error( 'wrong', sprintf( __('WP Updater: your GitHub repository (%s) is not properly formatted. Please use https://github.com/owner/repository.', 'wp-updater'), $this->get_public_url($url) ) );
                 return 'github';
             }
 
@@ -182,11 +182,67 @@ abstract class Updater {
 
         }
 
+        // We have gitlab as platform
         if( $host === 'gitlab.com' || $host === 'www.gitlab.com' ) {
+
+            $project = $this->get_gitlab_project( $url );
+
+            if( ! $project ) {
+                $this->error = new WP_Error( 'wrong', sprintf( __('WP Updater: your GitLab repository (%s) is not properly formatted. Please use https://gitlab.com/namespace/repository.', 'wp-updater'), $this->get_public_url($url) ) );
+                return 'gitlab';
+            }
+
+            $this->repository   = ['path' => $project];
+            $this->homepage     = 'https://gitlab.com/' . $project;
+
+            // Reformat source to the API. Tags are ordered by version, so the most recent versions come first.
+            $this->source       = sprintf( 'https://gitlab.com/api/v4/projects/%s/repository/tags?order_by=version&sort=desc&per_page=100', rawurlencode($project) );
+
             return 'gitlab';
+
         }
 
         return 'custom';
+
+    }
+
+    /**
+     * Returns a source url without any credentials or query arguments, so it can be safely displayed
+     *
+     * @param   array|false $url    The parsed source url
+     * @return  string              The url without credentials
+     */
+    private function get_public_url( $url ): string {
+
+        if( ! is_array($url) || empty($url['host']) ) {
+            return '';
+        }
+
+        $scheme = isset($url['scheme']) ? $url['scheme'] . '://' : '';
+        $path   = isset($url['path']) ? $url['path'] : '';
+
+        return $scheme . $url['host'] . $path;
+
+    }
+
+    /**
+     * Returns the hosts that are used by this updater, for requesting updates and downloading packages
+     *
+     * @return array The hosts
+     */
+    public function get_hosts(): array {
+
+        if( $this->platform === 'github' ) {
+            return ['api.github.com', 'github.com', 'codeload.github.com'];
+        }
+
+        if( $this->platform === 'gitlab' ) {
+            return ['gitlab.com'];
+        }
+
+        $host = wp_parse_url( (string) $this->source, PHP_URL_HOST );
+
+        return $host ? [strtolower($host)] : [];
 
     }
 
@@ -207,6 +263,31 @@ abstract class Updater {
         }
 
         return ['owner' => $segments[0], 'name' => $segments[1]];
+
+    }
+
+    /**
+     * Retrieves the full path of a GitLab project, such as group/subgroup/repository, from a parsed source url
+     *
+     * @param   array           $url    The parsed source url
+     * @return  string|boolean          The path of the project, or false if it could not be determined
+     */
+    private function get_gitlab_project( $url ) {
+
+        $path       = isset($url['path']) ? rawurldecode($url['path']) : '';
+
+        // Urls to pages within a project, such as /group/repository/-/tags, are cut at the separator
+        $separator  = strpos( $path, '/-/' );
+        $path       = $separator === false ? $path : substr( $path, 0, $separator );
+
+        $path       = preg_replace( '/\.git$/i', '', trim($path, '/') );
+        $segments   = $path ? array_filter( explode( '/', $path ), 'strlen' ) : [];
+
+        if( count($segments) < 2 ) {
+            return false;
+        }
+
+        return implode( '/', $segments );
 
     }
 
@@ -262,23 +343,43 @@ abstract class Updater {
      */
     public function authorize_request( $args, $url ) {
 
-        if( ! $this->token || ! $this->repository || $this->platform !== 'github' ) {
+        if( ! $this->token || ! $this->repository || ! in_array( $this->platform, ['github', 'gitlab'], true ) ) {
             return $args;
         }
 
         $parsed = wp_parse_url( $url );
         $host   = isset($parsed['host']) ? strtolower($parsed['host']) : '';
 
+        // GitLab: only for the api of the project belonging to this updater, which is used for both tags and archives
+        if( $this->platform === 'gitlab' ) {
+
+            $path   = isset($parsed['path']) ? $parsed['path'] : '';
+            $prefix = '/api/v4/projects/' . rawurlencode( $this->repository['path'] ) . '/';
+
+            if( $host !== 'gitlab.com' || stripos( $path, $prefix ) !== 0 ) {
+                return $args;
+            }
+
+            if( ! isset($args['headers']) || ! is_array($args['headers']) ) {
+                $args['headers'] = [];
+            }
+
+            $args['headers']['PRIVATE-TOKEN'] = $this->token;
+
+            return $args;
+
+        }
+
         // Only ever send our token to GitHub itself
         if( ! in_array( $host, ['api.github.com', 'github.com', 'codeload.github.com'], true ) ) {
             return $args;
         }
 
-        // And only for the repository belonging to this updater
+        // And only for the repository belonging to this updater, such as /repos/owner/name/... or /owner/name/...
         $path       = isset($parsed['path']) ? $parsed['path'] : '';
-        $repository = $this->repository['owner'] . '/' . $this->repository['name'];
+        $repository = preg_quote( $this->repository['owner'], '#' ) . '/' . preg_quote( $this->repository['name'], '#' );
 
-        if( stripos( $path, $repository ) === false ) {
+        if( ! preg_match( '#^/(repos/)?' . $repository . '(\.git)?(/|$)#i', $path ) ) {
             return $args;
         }
 
@@ -312,13 +413,22 @@ abstract class Updater {
             $data = (object) $data;
         }
 
-        if( ! is_object($data) || empty($data->new_version) ) {
+        if( ! is_object($data) || empty($data->new_version) || ! is_object($transient) ) {
             return $transient;
         }
 
+        // The update may only ever apply to the theme or plugin of this updater, regardless of what a remote source returns
+        $data->slug     = $this->slug;
+        $data->plugin   = $this->type == 'plugin' ? $this->folder . '/' . $this->slug . '.php' : '';
+        $data->theme    = $this->type == 'theme' ? $this->folder : '';
+
+        if( ! isset($transient->response) || ! is_array($transient->response) ) {
+            $transient->response = [];
+        }
+
         // If we are updating a theme, the slug for the theme will be used. Otherwise, the folder + plugin file is used.
-        if( version_compare($this->version, $data->new_version, '<') ) {
-            $transient->response[ ! empty($data->plugin) ? $data->plugin : $data->slug] = $this->type == 'theme' ? (array) $data : $data;
+        if( version_compare( (string) $this->version, (string) $data->new_version, '<') ) {
+            $transient->response[ $this->type == 'plugin' ? $data->plugin : $data->theme ] = $this->type == 'theme' ? (array) $data : $data;
         }
 
         return $transient;
@@ -342,14 +452,13 @@ abstract class Updater {
 
         // Otherwise, do the remote request
         $request    = wp_remote_request( $this->source, $this->get_request_args() );
+        $body       = is_wp_error($request) ? '' : wp_remote_retrieve_body( $request );
 
-        if( is_wp_error($request) ) {
-            return false;
-        }
-
-        $body       = wp_remote_retrieve_body( $request );
-
-        if( wp_remote_retrieve_response_code( $request ) != 200 || empty($body) ) {
+        // Failed requests are cached for a shorter while, so we do not hit (rate) limits of the remote source with each check
+        if( is_wp_error($request) || wp_remote_retrieve_response_code( $request ) != 200 || empty($body) ) {
+            if( $this->get_cache_lifetime() > 0 ) {
+                set_transient( $this->transient, (object) ['new_version' => 0], min( HOUR_IN_SECONDS, $this->get_cache_lifetime() ) );
+            }
             return false;
         }
 
@@ -359,10 +468,11 @@ abstract class Updater {
         switch( $this->platform ) {
 
             /**
-             * We utilize the github response using the tags api.
+             * We utilize the github and gitlab responses using their tags api.
              */
             case 'github':
-                $data = $this->format_github_response( $body );
+            case 'gitlab':
+                $data = $this->format_tags_response( $this->get_all_tags($request) );
                 break;
 
             /**
@@ -374,12 +484,22 @@ abstract class Updater {
 
         }
 
-        if( $data ) {
-            set_transient( $this->transient, $data, isset($this->config['cache']) ? $this->config['cache'] : 43200 );
+        // A transient without expiration would never expire, so a lifetime of 0 disables caching
+        if( $data && $this->get_cache_lifetime() > 0 ) {
+            set_transient( $this->transient, $data, $this->get_cache_lifetime() );
         }
 
         return $data;
 
+    }
+
+    /**
+     * Returns the cache lifetime for update checks
+     *
+     * @return int The lifetime in seconds
+     */
+    private function get_cache_lifetime(): int {
+        return isset($this->config['cache']) && is_numeric($this->config['cache']) ? max( 0, (int) $this->config['cache'] ) : 43200;
     }
 
     /**
@@ -409,18 +529,67 @@ abstract class Updater {
     }
 
     /**
-     * Formats the response from the GitHub tags api to the data used by the WordPress updater
+     * Retrieves all tags from a paginated tags api, following the next pages as long as the api indicates there are any.
+     * The tags api of GitHub orders tags by name and not by version, so the most recent version could be on any page.
      *
-     * @param   string          $body   The body of the response
-     * @return  object|boolean  $data   The formatted data, or false if the response could not be read
+     * @param   array   $request    The response of the request for the first page
+     * @return  array               The tags
      */
-    private function format_github_response( string $body ) {
+    private function get_all_tags( $request ): array {
 
-        $response   = json_decode( $body );
+        $tags = json_decode( wp_remote_retrieve_body($request) );
+        $tags = is_array($tags) ? $tags : [];
+
+        // Pages are requested through our own source, so private repositories stay authorized. Limited to 10 pages (1000 tags).
+        for( $page = 2; $page <= 10 && $this->has_next_page($request); $page++ ) {
+
+            $request = wp_remote_request( add_query_arg( 'page', $page, $this->source ), $this->get_request_args() );
+
+            if( is_wp_error($request) || wp_remote_retrieve_response_code($request) != 200 ) {
+                break;
+            }
+
+            $more = json_decode( wp_remote_retrieve_body($request) );
+
+            if( ! is_array($more) || ! $more ) {
+                break;
+            }
+
+            $tags = array_merge( $tags, $more );
+
+        }
+
+        return $tags;
+
+    }
+
+    /**
+     * Checks if a paginated api response has a next page, using the Link header
+     *
+     * @param   array   $request    The response of the request
+     * @return  boolean             True if there is a next page
+     */
+    private function has_next_page( $request ): bool {
+
+        $link = wp_remote_retrieve_header( $request, 'link' );
+        $link = is_array($link) ? implode( ',', $link ) : (string) $link;
+
+        return (bool) preg_match( '/rel="?next"?/i', $link );
+
+    }
+
+    /**
+     * Formats the tags from the GitHub or GitLab tags api to the data used by the WordPress updater
+     *
+     * @param   array           $response   The tags
+     * @return  object|boolean  $data       The formatted data, or false if the response could not be read
+     */
+    private function format_tags_response( array $response ) {
+
         $data       = new stdClass();
 
         // We don't have any tags
-        if( ! is_array($response) || count($response) == 0 ) {
+        if( count($response) == 0 ) {
             $data->new_version = 0;
             return $data;
         }
@@ -460,7 +629,11 @@ abstract class Updater {
         $newest             = $tags[$version];
 
         $data->new_version  = $version;
-        $data->package      = ! empty($newest->zipball_url) ? $newest->zipball_url : sprintf( 'https://api.github.com/repos/%s/%s/zipball/refs/tags/%s', $this->repository['owner'], $this->repository['name'], $newest->name );
+        if( $this->platform === 'gitlab' ) {
+            $data->package  = sprintf( 'https://gitlab.com/api/v4/projects/%s/repository/archive.zip?sha=%s', rawurlencode($this->repository['path']), rawurlencode($newest->name) );
+        } else {
+            $data->package  = ! empty($newest->zipball_url) ? $newest->zipball_url : sprintf( 'https://api.github.com/repos/%s/%s/zipball/refs/tags/%s', $this->repository['owner'], $this->repository['name'], rawurlencode($newest->name) );
+        }
         $data->plugin       = $this->type == 'plugin' ? $this->folder . '/' . $this->slug . '.php' : '';
         $data->slug         = $this->slug;
         $data->theme        = $this->type == 'theme' ? $this->folder : '';

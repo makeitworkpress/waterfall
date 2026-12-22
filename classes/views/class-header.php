@@ -80,7 +80,6 @@ class Header extends Base {
                 'atom'                      => 'logo',
                 'properties'                => [
                     'alt'                   => $alt,
-                    'attributes'            => ['itemtype' => $represents === 'person' ? 'http://schema.org/Person' : 'http://schema.org/Organization'],
                     'float'                 => $this->layout['header_logo_float'] ? $this->layout['header_logo_float'] : 'left',
                     'default'               => $logo,
                     'default_transparent'   => $this->customizer['logo_transparent'],

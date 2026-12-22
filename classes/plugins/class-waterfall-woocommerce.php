@@ -32,6 +32,11 @@ class Waterfall_WooCommerce extends Waterfall_Base {
             ['woocommerce_single_product_carousel_options', 'modify_product_carousel_args'],
             ['woocommerce_template_path', 'modify_template_path']
         ];
+
+        // The block theme uses the block templates of WooCommerce, instead of the PHP templates of the theme
+        if( wf_is_block_theme() ) {
+            array_pop($this->filters);
+        }
         
         $this->add_theme_supports();
 

@@ -23,7 +23,6 @@ class Footer extends Base {
             'layout' => [ 
                 'footer_copyright', 
                 'footer_copyright_name', 
-                'footer_copyright_schema', 
                 'footer_display_sidebars', 
                 'footer_display_socket', 
                 'footer_grid_gap', 
@@ -88,9 +87,6 @@ class Footer extends Base {
             $sidebar_grid = [];
         }
 
-        $represents = wf_get_data('options', 'represent_scheme');
-        $item_type   = $represents === 'person' ? 'http://schema.org/Person' : 'http://schema.org/Organization'; 
-
         // Logo
         if( is_numeric($this->customizer['footer_logo']) ) {
             $atoms['logo'] = [
@@ -98,12 +94,11 @@ class Footer extends Base {
                 'properties' => [
                     'attributes'    => [
                         'class'     => $this->layout['footer_logo_stack'] ? 'footer-logo-stack' : 'footer-logo-default',
-                        'href'      => $this->customizer['footer_logo_url'] ? esc_url($this->customizer['footer_logo_url']) : esc_url( get_bloginfo( 'url' ) ),
-                        'itemtype'  => $item_type
+                        'href'      => $this->customizer['footer_logo_url'] ? esc_url($this->customizer['footer_logo_url']) : esc_url( get_bloginfo( 'url' ) )
                     ],
                     'float'         => 'center',
                     'default'       => $this->customizer['footer_logo'],
-                    'schema'        => $represents ? true : false,
+                    'schema'        => false, // The organization is described by the logo in the header and the structured data of the theme
                     'url'           => $this->customizer['footer_logo_url'] ? esc_url($this->customizer['footer_logo_url']) : esc_url( get_bloginfo( 'url' ) )
                 ]
             ];
@@ -115,8 +110,7 @@ class Footer extends Base {
                 'atom'          => 'copyright',
                 'properties'    => [
                     'float'     => 'left',
-                    'name'      => $this->layout['footer_copyright_name'],
-                    'itemtype'  => $item_type
+                    'name'      => $this->layout['footer_copyright_name']
                 ]
             ];
         }

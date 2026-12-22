@@ -14,11 +14,9 @@ while( have_posts() ) {
         
     the_post(); ?>
 
-    <article class="<?php echo $wf_singular->post_class; ?>" <?php echo $wf_singular->schema; ?>>
+    <article class="<?php echo $wf_singular->post_class; ?>">
 
         <?php
-
-            $wf_singular->structured_data();
 
             if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_location( 'single' ) ) {  
 

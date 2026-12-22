@@ -10,7 +10,6 @@
 		<meta charset="<?php bloginfo('charset'); ?>">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="description" content="<?php bloginfo('description'); ?>" />
 
 		<?php 
             /**
@@ -20,7 +19,7 @@
         ?>
 
 	</head>
-	<body <?php body_class(); ?> itemscope="itemscope" itemtype="http://www.schema.org/WebPage">
+	<body <?php body_class(); ?>>
 
         <?php wp_body_open(); ?>
 
@@ -40,6 +39,6 @@
             
             ?>
 
-            <main class="main" itemscope="itemscope" itemtype="<?php echo wf_get_main_schema(); ?>">
+            <main class="main">
                 
                 <?php do_action('waterfall_main_content_begin'); ?>

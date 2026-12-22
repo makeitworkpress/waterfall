@@ -1,7 +1,7 @@
 {
     "name": "makeitworkpress/waterfall",
     "description": "Waterfall is a theme with extensive customizer options and very easy to modify or extend for developers.",
-    "repositories": [        
+    "repositories": [
         {
             "type": "vcs",
             "url": "https://github.com/makeitworkpress/wp-components.git"
@@ -9,11 +9,11 @@
         {
             "type": "vcs",
             "url": "https://github.com/makeitworkpress/wp-config.git"
-        },        
+        },
         {
             "type": "vcs",
             "url": "https://github.com/makeitworkpress/wp-custom-fields.git"
-        },        
+        },
         {
             "type": "vcs",
             "url": "https://github.com/makeitworkpress/wp-enqueue.git"
@@ -21,7 +21,7 @@
         {
             "type": "vcs",
             "url": "https://github.com/makeitworkpress/wp-optimize.git"
-        },        
+        },
         {
             "type": "vcs",
             "url": "https://github.com/makeitworkpress/wp-register.git"
@@ -33,10 +33,10 @@
         {
             "type": "vcs",
             "url": "https://github.com/makeitworkpress/wp-updater.git"
-        }        
+        }
     ],
     "require": {
-        "php": ">=5.3",
+        "php": ">=8.1",
         "makeitworkpress/wp-components": "dev-master",
         "makeitworkpress/wp-config": "dev-master",
         "makeitworkpress/wp-custom-fields": "dev-master",
@@ -48,12 +48,12 @@
     },
     "license": "GPL",
     "homepage": "https://github.com/makeitworkpress/waterfall/",
-    "authors": [ 
+    "authors": [
         {
-            "name": "Michiel Tramper",
+            "name": "Make it WorkPress",
             "email": "hello@makeitwork.press",
             "homepage": "https://makeitwork.press"
 
-        } 
-    ]          
+        }
+    ]
 }

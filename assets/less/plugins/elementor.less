@@ -9,7 +9,7 @@
  * Pages without fullwidth-content already have this margin baked in.
  */
 .elementor-top-section {
-    padding: @grid-space 0;
+    padding: var(--waterfall-elementor-padding-top, @grid-space) 0 var(--waterfall-elementor-padding-bottom, @grid-space);
     .waterfall-fullwidth-content &, [class*="elementor-location-"] & {
         > .elementor-container {
             @media screen and (min-width: 768px) and (max-width: 1279px) {
@@ -25,7 +25,27 @@
     }
 }
 
+/**
+ * Top level flexbox containers use the section paddings from the customizer, if set.
+ * These are applied through Elementor's own variables, so paddings set on a container itself still take precedence.
+ */
+.elementor > .e-con {
+    --padding-top: var(--waterfall-elementor-padding-top, var(--container-default-padding-top, 10px));
+    --padding-bottom: var(--waterfall-elementor-padding-bottom, var(--container-default-padding-bottom, 10px));
+}
+
 .waterfall-elementor-align-enabled {
+
+    /**
+     * The width and side spacing of the theme, used to align boxed flexbox containers.
+     * The width is overwritten by the dynamic container width styles if a width is set in the customizer.
+     */
+    --waterfall-elementor-width: 1200px;
+    @waterfall-elementor-gutter-small: (@grid-space*0.5);
+    --waterfall-elementor-gutter: @waterfall-elementor-gutter-small;
+    @media screen and (min-width: 768px) {
+        --waterfall-elementor-gutter: @grid-space;
+    }
 
     /**
      * CLASSIC SECTION SETUP
@@ -103,6 +123,32 @@
     .elementor-section.elementor-inner-section .elementor-container, 
     .elementor-widget-template .elementor-template .elementor-container {
         padding: 0 !important;
+    }
+
+    /**
+     * FLEXBOX CONTAINER SETUP
+     */
+
+    /**
+     * Boxed top level containers have the same content width as the theme.
+     * A content width set on a container itself still takes precedence.
+     */
+    .elementor > .e-con-boxed.e-parent {
+        --container-max-width: var(--waterfall-elementor-width);
+    }
+
+    /**
+     * In fullwidth content and templates, the boxed content keeps the same side spacing as the theme on smaller screens.
+     * The padding of the container is part of this spacing, similar to the column gaps for sections.
+     */
+    &.waterfall-fullwidth-content .elementor > .e-con-boxed.e-parent,
+    [class*="elementor-location-"] .elementor > .e-con-boxed.e-parent {
+        --container-max-width: ~"min(var(--waterfall-elementor-width), calc(100% + var(--padding-left) + var(--padding-right) - 2 * var(--waterfall-elementor-gutter)))";
+    }
+
+    // Templates within widgets are already placed within an aligned element
+    .elementor-widget-template .elementor > .e-con-boxed.e-parent {
+        --container-max-width: var(--waterfall-elementor-width);
     }
 
 }

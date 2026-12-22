@@ -20,7 +20,7 @@ class bbPress extends \Views\Base {
             $this->type = 'user';       
         } elseif( is_singular() ) { 
             global $post;
-            $this->type = $post->post_type;
+            $this->type = isset($post->post_type) ? $post->post_type : '';
         } else {
             $this->type = 'forum_archive';
         }
@@ -104,7 +104,7 @@ class bbPress extends \Views\Base {
                 if( $this->bbpress['header_title'] ) {
                     $atoms['title'] = [
                         'atom' => 'title', 
-                        'properties' => ['tag'=> 'h1', 'title' => esc_html(bbpress()->displayed_user->display_name)]
+                        'properties' => ['tag'=> 'h1', 'title' => isset(bbpress()->displayed_user->display_name) ? esc_html(bbpress()->displayed_user->display_name) : '']
                     ];    
                 }                  
     

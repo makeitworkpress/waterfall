@@ -18,7 +18,7 @@ $options = [
     'capability'    => 'manage_options',
     'class'         => 'tabs-left',
     'id'            => 'waterfall_options',
-    'location'      => 'menu',
+    'location'      => 'options',
     'menu_icon'     => 'dashicons-admin-generic',
     'menu_title'    => __('Waterfall', 'waterfall'),
     'menu_position' => 60,
@@ -28,10 +28,21 @@ $options = [
             'icon'          => 'settings',
             'id'            => 'general',
             'title'         => __('General', 'waterfall'),
-            'description'   => __('The general settings for the theme. Are you looking for lay-out options? Those can be found in the Customizer.', 'waterfall'),
+            'description'   => __('The general settings for the theme. Are you looking for lay-out options? Those can be found in the Customizer, or in the site editor if the block theme is enabled.', 'waterfall'),
             'fields'        => [
                 [
-                    'columns'       => 'third',
+                    'description'   => __('Turns Waterfall into a block theme. The lay-out of the whole site is then edited with the templates in the site editor, under Appearance, Editor. The lay-out, color, typography and social media settings of the customizer and the lay-out settings of posts are no longer used. Your existing settings are kept, and are used again when you disable this.', 'waterfall'),
+                    'id'            => 'block_theme',
+                    'title'         => __('Block Theme', 'waterfall'),
+                    'single'        => true,
+                    'type'          => 'checkbox',
+                    'style'         => 'switcher switcher-enable',
+                    'options'       => [
+                        'enable' => ['label' => __('Enable the block theme', 'waterfall')],
+                    ]
+                ],
+                [
+                    'columns'       => 'half',
                     'default'       => $defaultPosts,
                     'description'   => __('For these post types, lay-out settings will be available in the customizer, and a sidebar under widgets.', 'waterfall'),
                     'id'            => 'customizer_post_types',
@@ -41,7 +52,7 @@ $options = [
                     'type'          => 'select'
                 ],
                 [
-                    'columns'       => 'third',
+                    'columns'       => 'half',
                     'description'   => __('Enable this to Enable ElasticPress for Related Posts. ElasticSearch and the ElasticPress plugin are required.', 'waterfall'),
                     'id'            => 'enable_elastic_related',
                     'title'         => __('Enable ElasticPress for Related Posts', 'waterfall'),
@@ -53,18 +64,6 @@ $options = [
                     ]
                 ],
                 [
-                    'columns'       => 'third',
-                    'description'   => __('By default, Waterfall aligns Elementor containers and inner sections with the rest of the theme. This disables it.', 'waterfall'),
-                    'id'            => 'disable_elementor_spacing',
-                    'title'         => __('Disable Elementor Container Alignment', 'waterfall'),
-                    'single'        => true,
-                    'type'          => 'checkbox',
-                    'style'         => 'switcher switcher-disable',
-                    'options'       => [
-                        'enable' => ['label' => __('Disable Outer Alignment', 'waterfall')],
-                    ]
-                ],
-                [
                     'default'       => '',
                     'id'            => 'integrations_heading',
                     'title'         => __('Integrations', 'waterfall'),
@@ -73,7 +72,7 @@ $options = [
                 [
                     'columns'       => 'half',
                     'default'       => '',
-                    'description'   => __('This set-ups the correct script for loading Google Analytics. The Tracking ID should have a format of UA-000000-01.', 'waterfall'),
+                    'description'   => __('Loads Google Analytics (gtag.js) with this Measurement ID. The ID has the format G-XXXXXXXXXX.', 'waterfall'),
                     'id'            => 'analytics',
                     'title'         => __('Google Analytics Tracking ID', 'waterfall'),
                     'type'          => 'input'
@@ -84,7 +83,8 @@ $options = [
                     'description'   => __('This allows extensions of Waterfall to properly display Google Maps.', 'waterfall'),
                     'id'            => 'maps_api_key',
                     'title'         => __('Google Maps API Key', 'waterfall'),
-                    'type'          => 'input'
+                    'type'          => 'input',
+                    'subtype'       => 'password'
                 ],
                 [
                     'default'       => '',
@@ -102,7 +102,7 @@ $options = [
                 [
                     'columns'       => 'half',
                     'default'       => '',
-                    'description'   => __('This determines what structured data is used for the website logo, usually representing the organization. Select none to discard.', 'waterfall'),
+                    'description'   => __('Whether the website represents an organization or a person in the structured data (JSON-LD), with the name and logo of the site. Select none to leave it out.', 'waterfall'),
                     'id'            => 'represent_scheme',
                     'options'       => [
                         ''             => __('None', 'waterfall'),
@@ -115,10 +115,10 @@ $options = [
                 [
                     'columns'       => 'half',
                     'default'       => [],
-                    'description'   => __('This removes the Structured data for the selected post types.', 'waterfall'),
+                    'description'   => __('Removes the structured data (JSON-LD) of the selected post types, for example if a plugin already adds it.', 'waterfall'),
                     'id'            => 'scheme_post_types_disable',
                     'options'       => wf_get_post_types(true),
-                    'title'         => __('Disable Microdata', 'waterfall'),
+                    'title'         => __('Disable Structured Data', 'waterfall'),
                     'multiple'      => true,
                     'type'          => 'select'
                 ]
@@ -167,7 +167,7 @@ $options = [
                         'disable_embed'             => ['label' => __('Disable Embed Scripts (breaks video embedding).', 'waterfall')],
                         'disable_XMLRPC'            => ['label' => __('Disable XMLRPC (can break some functionalities)', 'waterfall')],
                         'block_external_HTTP'       => ['label' => __('Block external HTTP Requests (breaks external embeds and many plugins).', 'waterfall')],
-                    
+
                     ],
                     'title'         => __('Theme Optimizations', 'waterfall'),
                     'type'          => 'checkbox'
@@ -212,8 +212,8 @@ $options = [
                         [
                             'columns'       => 'fourth',
                             'id'            => 'dashicon',
-                            'title'         => __('Post Type Dashicon (Optional)', 'wfr'),
-                            'description'   => __('https://developer.wordpress.org/resource/dashicons/', 'wfr'),
+                            'title'         => __('Post Type Dashicon (Optional)', 'waterfall'),
+                            'description'   => __('https://developer.wordpress.org/resource/dashicons/', 'waterfall'),
                             'type'          => 'input',
                         ],
                     ]
@@ -258,8 +258,8 @@ $options = [
                         [
                             'columns'       => 'fifth',
                             'id'            => 'hierarchical',
-                            'title'         => __('Hierarchical', 'wfr'),
-                            'description'   => __('Taxonomy can have children.', 'wfr'),
+                            'title'         => __('Hierarchical', 'waterfall'),
+                            'description'   => __('Taxonomy can have children.', 'waterfall'),
                             'single'        => true,
                             'type'          => 'checkbox',
                             'options'       => [

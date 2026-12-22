@@ -141,7 +141,7 @@ class Breadcrumbs extends Elementor\Widget_Base {
 	 */
 	protected function render() {
 
-		$settings = $this->get_settings();
+		$settings = $this->get_settings_for_display();
 
 		/**
 		 * Load our breadcrumbs
@@ -152,22 +152,13 @@ class Breadcrumbs extends Elementor\Widget_Base {
 				'attributes'	=> ['class' => 'waterfall-breadcrumbs'],
 				'archive'       => $settings['archive'] ? true : false,
 				'home'        	=> $settings['home'] ? $settings['home'] : __('Home', 'waterfall'),
-				'seperator'     => $settings['seperator'] ? $settings['seperator'] : '&rsaquo'
+				'seperator'     => $settings['seperator'] ? $settings['seperator'] : '&rsaquo;'
 			]);
 		
 		}
     
     }
 
-	/**
-	 * Render output in the editor.
-	 *
-	 * Written as a Backbone JavaScript template and used to generate the live preview.
-	 *
-	 * @access protected
-	 */
-	 protected function _content_template() {}
-		
 	/**
 	 * Render  as plain content.
 	 *
