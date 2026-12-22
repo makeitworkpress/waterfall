@@ -7,18 +7,18 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-components.git",
-                "reference": "5e22e0954c273f2c1577819d05bc334f5f5dc84d"
+                "reference": "c07f294bd7472ee1cfdc5503a6c619796007fc79"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-components/zipball/5e22e0954c273f2c1577819d05bc334f5f5dc84d",
-                "reference": "5e22e0954c273f2c1577819d05bc334f5f5dc84d",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-components/zipball/c07f294bd7472ee1cfdc5503a6c619796007fc79",
+                "reference": "c07f294bd7472ee1cfdc5503a6c619796007fc79",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.0"
             },
-            "time": "2026-12-22T12:39:29+00:00",
+            "time": "2026-12-22T13:10:08+00:00",
             "default-branch": true,
             "type": "library",
             "installation-source": "dist",
