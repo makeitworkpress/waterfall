@@ -3,7 +3,7 @@
         'name' => 'makeitworkpress/waterfall',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'bb0fb78615e5aca9c2f2161a1aefe089ab558ca2',
+        'reference' => '48c92ee48d9b82e5f7891e05a7d7eb65bf80546f',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'makeitworkpress/waterfall' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'bb0fb78615e5aca9c2f2161a1aefe089ab558ca2',
+            'reference' => '48c92ee48d9b82e5f7891e05a7d7eb65bf80546f',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -22,7 +22,7 @@
         'makeitworkpress/wp-components' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '4ff7d17117b57eafcdbe77f4af4a9d0c54cdb385',
+            'reference' => 'a43236acdf8900f3e4f5d816272ce59e2b8a0b38',
             'type' => 'library',
             'install_path' => __DIR__ . '/../makeitworkpress/wp-components',
             'aliases' => array(
