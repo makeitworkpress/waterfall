@@ -17,39 +17,44 @@ var Waterfall = window.Waterfall = {
 
     // Fixes height bug for gallery images inside a slider
     woocommerceGallery: function() {
-        
-        var slider = jQuery('.product').find('.woocommerce-product-gallery'),
-            slides = slider.find('.woocommerce-product-gallery__image'),
-            lazy = slides.find('.lazy');
-        
-        if( lazy.length > 0 && slides.length > 0 ) {
-            
-            setTimeout( function() {
 
-                var maxHeight = Array.prototype.map.call(slides, function(n) {
-                    if( n.clientHeight != n.clientWidth ) {
-                        return n.clientHeight;
-                    }
-                }).filter( function(n) {
-                    return n != null;
-                }).reduce( function(a, b) {
-                    return Math.max(a, b);
-                }, 0);
+        var slider = document.querySelector('.product .woocommerce-product-gallery');
 
-                // All slides are square
-                if( ! maxHeight ) {
-                    return;
-                }
+        if( ! slider ) {
+            return;
+        }
 
-                slider.find('.flex-viewport').css( {'maxHeight' : maxHeight + 'px' } );
+        var slides = slider.querySelectorAll('.woocommerce-product-gallery__image');
 
-            }, 500);
+        if( ! slides.length || ! slider.querySelector('.woocommerce-product-gallery__image .lazy') ) {
+            return;
+        }
 
-        } 
+        setTimeout( function() {
+
+            var maxHeight = Array.prototype.reduce.call(slides, function(height, slide) {
+                return slide.clientHeight !== slide.clientWidth ? Math.max(height, slide.clientHeight) : height;
+            }, 0);
+
+            var viewport = slider.querySelector('.flex-viewport');
+
+            // All slides are square, or the gallery has no slider
+            if( ! maxHeight || ! viewport ) {
+                return;
+            }
+
+            viewport.style.maxHeight = maxHeight + 'px';
+
+        }, 500);
 
     }
 };
 
-jQuery(document).ready( function() {
+// The script does not depend on jQuery, so it also works if jQuery is disabled in the optimizations of the theme
+if( document.readyState === 'loading' ) {
+    document.addEventListener('DOMContentLoaded', function() {
+        Waterfall.init();
+    });
+} else {
     Waterfall.init();
-} );
+}

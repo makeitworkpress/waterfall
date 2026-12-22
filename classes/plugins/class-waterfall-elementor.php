@@ -120,7 +120,8 @@ class Waterfall_Elementor extends Waterfall_Base {
         $post_type = get_post_type($post_id);
 
         // Post types should match these supported by Elementor
-        $elementor_post_types = get_option('elementor_cpt_support');
+        // Without saved settings, Elementor supports pages and posts
+        $elementor_post_types = get_option('elementor_cpt_support', ['page', 'post']);
         if( ! $elementor_post_types || (is_array($elementor_post_types) && ! in_array($post_type, $elementor_post_types)) ) {
             return;
         }
@@ -173,7 +174,7 @@ class Waterfall_Elementor extends Waterfall_Base {
         // Removes junk numeric keys from the origin as well, if the origin has these
         $origin_raw_meta = get_post_meta($post_id, $origin, true);
         if( is_array($origin_raw_meta) && count($origin_raw_meta) !== count($origin_post_meta) ) {
-            update_post_meta($post_id, $origin, $origin_post_meta);
+            update_post_meta($post_id, $origin, wp_slash($origin_post_meta)); // Meta is unslashed when saved, which removes backslashes in custom css
         }
 
         foreach( $this->shared_meta as $meta_key => $values ) {
@@ -189,7 +190,7 @@ class Waterfall_Elementor extends Waterfall_Base {
             $target_meta[$key] = $value;   
         }
 
-        update_post_meta($post_id, $target, $target_meta);        
+        update_post_meta($post_id, $target, wp_slash($target_meta));
 
     }
 

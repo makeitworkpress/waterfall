@@ -337,18 +337,17 @@ class Waterfall_View extends Waterfall_Base {
 
             $type               = isset($wp_query->queried_object->post_type) ? $wp_query->queried_object->post_type : 'post';
 
-            // WooCommerce sidebar
+            // The settings of products are in the WooCommerce settings, and those of forums, topics and replies in the bbPress settings
             if (function_exists('is_product') && is_product()) {
-                $sidebar        = wf_get_data('woocommerce', $type . '_sidebar_position');
-                // bbPress sidebar
-            } elseif (class_exists('bbPress') && (is_singular('forum') || is_singular('topic'))) {
-                $sidebar        = wf_get_data('bbpress', $type . '_sidebar_position');
-                // Default sidebars
+                $context        = 'woocommerce';
+            } elseif (class_exists('bbPress') && is_singular(['forum', 'topic', 'reply'])) {
+                $context        = 'bbpress';
             } else {
-                $sidebar        = wf_get_data('layout', $type . '_sidebar_position');
+                $context        = 'layout';
             }
 
-            $content_width      = wf_get_data('layout', $type . '_content_width');
+            $sidebar            = wf_get_data($context, $type . '_sidebar_position');
+            $content_width      = wf_get_data($context, $type . '_content_width');
 
             // Posts or pages with an overlay and adjustable width
             if ($data['meta']['page_header_overlay']) {

@@ -2,7 +2,6 @@
 /**
  * This class boots up the necessary theme functions
  */
-use WP_Error as WP_Error;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -122,9 +121,12 @@ class Waterfall
 
     /**
      * Retrieves the theme configurations
+     *
+     * @deprecated 4.0.0 Use the public config property instead. Kept for child themes that may still call it.
      */
     public function getConfig()
     {
+        _deprecated_function(__METHOD__, "4.0.0", "Waterfall::instance()->config");
         return $this->config;
     }
 
@@ -213,6 +215,41 @@ class Waterfall
         add_action("after_switch_theme", function () {
             flush_rewrite_rules();
         });
+
+        // Post types and taxonomies added or changed in the options need new rewrite rules, which WordPress builds when these are deleted
+        $types_changed = function ($old_value, $value = null) {
+            $old_value = is_array($old_value) ? $old_value : [];
+            $value = is_array($value) ? $value : [];
+
+            foreach (["post_types", "taxonomies"] as $type) {
+                if (($old_value[$type] ?? []) != ($value[$type] ?? [])) {
+                    delete_option("rewrite_rules");
+                    return;
+                }
+            }
+        };
+
+        add_action("update_option_waterfall_options", $types_changed, 10, 2);
+        add_action("add_option_waterfall_options", function ($option, $value) use ($types_changed) {
+            $types_changed([], $value);
+        }, 10, 2);
+
+        // Post types and taxonomies with a slug that is too long can't be registered by WordPress
+        add_action("admin_notices", function () {
+            if (!current_user_can("manage_options")) {
+                return;
+            }
+
+            foreach (wf_get_invalid_type_slugs() as $slug => $max) {
+                echo '<div class="notice notice-error"><p>' .
+                    sprintf(
+                        esc_html__('Waterfall: the post type or taxonomy "%1$s" is not registered, because its slug has more than %2$d characters. Change its slug in the Types settings of Waterfall.', "waterfall"),
+                        esc_html($slug),
+                        (int) $max,
+                    ) .
+                    "</p></div>";
+            }
+        });
     }
 
     /**
@@ -229,6 +266,23 @@ class Waterfall
     private function setup_view()
     {
         $this->view = new Waterfall_View();
+
+        // The tagline of the site describes the front page. Other pages get their description from an SEO plugin.
+        add_action("wp_head", [$this, "meta_description"], 1);
+    }
+
+    /**
+     * Prints the tagline of the site as the meta description of the front page, unless an SEO plugin adds descriptions
+     */
+    public function meta_description()
+    {
+        $seo_plugin = defined("WPSEO_VERSION") || defined("RANK_MATH_VERSION") || defined("AIOSEO_VERSION") || defined("SEOPRESS_VERSION") || defined("THE_SEO_FRAMEWORK_VERSION");
+        $description = is_front_page() && !$seo_plugin ? get_bloginfo("description", "display") : "";
+        $description = apply_filters("waterfall_meta_description", $description);
+
+        if ($description) {
+            echo '<meta name="description" content="' . esc_attr(wp_strip_all_tags($description)) . '" />' . "\n";
+        }
     }
 
     /**
@@ -368,137 +422,142 @@ class Waterfall
     private function deprecated_support()
     {
         /**
-         * Older themes still use the customizer value for the main logo, so we need to update it automatically.
+         * Older themes still use the customizer value for the main logo, and before version 2.3.9, the layout was saved under
+         * the customizer theme mod. These values are transferred once, so a logo or layout that is removed afterwards stays removed.
          */
-        $logo = wf_get_data("customizer", "logo");
-        if ($logo && !get_theme_mod("custom_logo")) {
-            set_theme_mod("custom_logo", $logo);
-        }
-
-        /**
-         * Before version 2.3.9, layout was saved under the customizer thememod.
-         * Hence, we need to transfer existing lay-out values to the new theme mod if not done so
-         */
-        $updated_layout_ids = [
-            "layout",
-            "layout_width",
-            "layout_boxed_width",
-            "border_radius",
-            "layout_elementor_padding_top",
-            "layout_elementor_padding_bottom",
-        ];
-        $destination_layout_values = wf_get_data("layout", $updated_layout_ids);
-        $layout_values_set = false;
-
-        // Our values have been transferred
-        foreach ($destination_layout_values as $key => $value) {
-            if ($value) {
-                $layout_values_set = true;
+        if (!get_theme_mod("waterfall_migrated_customizer")) {
+            $logo = wf_get_data("customizer", "logo");
+            if ($logo && !get_theme_mod("custom_logo")) {
+                set_theme_mod("custom_logo", $logo);
             }
-        }
 
-        // If our values have not been set, retrieve our old values and reset the new layout array. Only done once to save queries.
-        if (!$layout_values_set) {
-            $original_layout_values = wf_get_data(
-                "customizer",
-                $updated_layout_ids,
-            );
+            $updated_layout_ids = [
+                "layout",
+                "layout_width",
+                "layout_boxed_width",
+                "border_radius",
+                "layout_elementor_padding_top",
+                "layout_elementor_padding_bottom",
+            ];
 
-            // Without any original values there is nothing to transfer
-            if (array_filter($original_layout_values)) {
-                $customizer_values = wf_get_data("layout");
+            // Only transfer the old values if none of the new values are set
+            if (!array_filter(wf_get_data("layout", $updated_layout_ids))) {
+                $original_layout_values = wf_get_data("customizer", $updated_layout_ids);
 
-                foreach ($original_layout_values as $key => $value) {
-                    $customizer_values[$key] = $value;
+                // Without any original values there is nothing to transfer
+                if (array_filter($original_layout_values)) {
+                    $customizer_values = wf_get_data("layout");
+
+                    foreach ($original_layout_values as $key => $value) {
+                        $customizer_values[$key] = $value;
+                    }
+
+                    set_theme_mod("waterfall_layout", $customizer_values);
                 }
-
-                set_theme_mod("waterfall_layout", $customizer_values);
             }
+
+            set_theme_mod("waterfall_migrated_customizer", true);
         }
 
         /**
          * Before 2.7.9, meta keys for visibility, transparent headers and more were stored in a key with a boolean value.
-         * After, they are stored as single values without an extra key. This script converts this when saving a post.
+         * After, they are stored as single values without an extra key. This is converted in batches in the admin.
          */
-        $updated_meta = get_option("waterfall_updated_meta");
+        if (!get_option("waterfall_updated_meta")) {
+            add_action("admin_init", [$this, "convert_legacy_meta"]);
+        }
+    }
 
-        if (!$updated_meta) {
-            $updated_meta_array = [
-                "content_width" => "full",
-                "transparent_header" => "transparent",
-                "header_disable" => "disable",
-                "footer_disable" => "disable",
-                "content_header_disable" => "disable",
-                "content_sidebar_disable" => "disable",
-                "content_related_disable" => "disable",
-                "content_footer_disable" => "disable",
-            ];
-            $waterfall_post_types = array_keys(wf_get_post_types(true));
-            $posts = get_posts([
-                "fields" => "ids",
-                "post_type" => $waterfall_post_types,
-                "posts_per_page" => -1,
-            ]);
+    /**
+     * Converts the post meta of before version 2.7.9 for a batch of posts (of any status), and marks the conversion as done
+     * after the last batch. A lock prevents simultaneous requests from converting the same batch.
+     */
+    public function convert_legacy_meta()
+    {
+        global $wpdb;
 
-            if ($posts) {
-                foreach ($posts as $post_id) {
-                    $waterfall_meta = get_post_meta(
-                        $post_id,
-                        "waterfall_meta",
-                        true,
-                    );
+        $batch = 50;
+        $lock = (int) get_option("waterfall_updated_meta_lock", 0);
 
-                    // Posts without meta do not need to be converted
-                    if (!is_array($waterfall_meta) || !$waterfall_meta) {
-                        continue;
-                    }
+        if ($lock && $lock > time() - 300) {
+            return;
+        }
 
-                    foreach ($updated_meta_array as $key => $subkey) {
-                        if (isset($waterfall_meta[$key][$subkey])) {
-                            $waterfall_meta[$key] =
-                                $waterfall_meta[$key][$subkey];
-                        }
-                    }
+        // Adding an option fails if it exists, so only one request gets the lock. A lock older than five minutes is left by a failed request.
+        if ($lock) {
+            delete_option("waterfall_updated_meta_lock");
+        }
 
-                    update_post_meta(
-                        $post_id,
-                        "waterfall_meta",
-                        $waterfall_meta,
-                    );
+        if (!add_option("waterfall_updated_meta_lock", time(), "", false)) {
+            return;
+        }
 
-                    if (did_action("elementor/loaded")) {
-                        $elementor_page_meta = get_post_meta(
-                            $post_id,
-                            "_elementor_page_settings",
-                            true,
-                        );
-                        $elementor_page_meta = is_array($elementor_page_meta)
-                            ? $elementor_page_meta
-                            : [];
-                        foreach ($waterfall_meta as $meta_key => $meta_value) {
-                            if (
-                                !in_array(
-                                    $meta_key,
-                                    array_keys($updated_meta_array),
-                                )
-                            ) {
-                                continue;
-                            }
-                            $elementor_page_meta[$meta_key] =
-                                is_bool($meta_value) && $meta_value
-                                    ? "yes"
-                                    : "";
-                        }
-                        update_post_meta(
-                            $post_id,
-                            "_elementor_page_settings",
-                            $elementor_page_meta,
-                        );
-                    }
+        $last = (int) get_option("waterfall_updated_meta_last", 0);
+        $post_ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'waterfall_meta' AND post_id > %d ORDER BY post_id ASC LIMIT %d",
+                $last,
+                $batch,
+            ),
+        );
+
+        $updated_meta_array = [
+            "content_width" => "full",
+            "transparent_header" => "transparent",
+            "header_disable" => "disable",
+            "footer_disable" => "disable",
+            "content_header_disable" => "disable",
+            "content_sidebar_disable" => "disable",
+            "content_related_disable" => "disable",
+            "content_footer_disable" => "disable",
+        ];
+
+        foreach ($post_ids as $post_id) {
+            $post_id = (int) $post_id;
+            $waterfall_meta = get_post_meta($post_id, "waterfall_meta", true);
+
+            // Posts without meta do not need to be converted
+            if (!is_array($waterfall_meta) || !$waterfall_meta) {
+                continue;
+            }
+
+            $converted = false;
+
+            foreach ($updated_meta_array as $key => $subkey) {
+                if (isset($waterfall_meta[$key]) && is_array($waterfall_meta[$key]) && array_key_exists($subkey, $waterfall_meta[$key])) {
+                    $waterfall_meta[$key] = $waterfall_meta[$key][$subkey];
+                    $converted = true;
                 }
             }
-            update_option("waterfall_updated_meta", true);
+
+            if (!$converted) {
+                continue;
+            }
+
+            update_post_meta($post_id, "waterfall_meta", wp_slash($waterfall_meta));
+
+            if (did_action("elementor/loaded")) {
+                $elementor_page_meta = get_post_meta($post_id, "_elementor_page_settings", true);
+                $elementor_page_meta = is_array($elementor_page_meta) ? $elementor_page_meta : [];
+
+                foreach ($updated_meta_array as $meta_key => $subkey) {
+                    if (array_key_exists($meta_key, $waterfall_meta)) {
+                        $elementor_page_meta[$meta_key] = $waterfall_meta[$meta_key] ? "yes" : "";
+                    }
+                }
+
+                update_post_meta($post_id, "_elementor_page_settings", wp_slash($elementor_page_meta));
+            }
         }
+
+        if (count($post_ids) < $batch) {
+            update_option("waterfall_updated_meta", true);
+            delete_option("waterfall_updated_meta_last");
+        } else {
+            update_option("waterfall_updated_meta_last", (int) end($post_ids), false);
+        }
+
+        delete_option("waterfall_updated_meta_lock");
     }
 
     /**

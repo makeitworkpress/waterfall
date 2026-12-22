@@ -80,5 +80,11 @@ npm run dev     # watches for changes, with inline source maps
 
 The composer dependencies are committed in the `vendor` folder. To update them, run `composer update`.
 
+The tests cover the parts of the theme that change stored data: the synchronization of settings in a multisite and the switching of layout settings with Elementor. They run against a local WordPress installation with Waterfall active, and remove the data they create:
+
+```bash
+php tests/run.php /path/to/wp-load.php example.local   # the host of the (main) site, required for a multisite
+```
+
 ## About
 Waterfall is maintained by [Make it WorkPress](https://makeitwork.press).

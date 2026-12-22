@@ -16,7 +16,7 @@ if( $lightbox || $slider ) {
     $enqueue['script']      = [ 
         'handle'    => 'waterfall', 
         'src'       => get_template_directory_uri() . '/assets/js/waterfall.min.js', 
-        'deps'      => ['jquery'],
+        'deps'      => [],
         'ver'       => $version
     ];
 }

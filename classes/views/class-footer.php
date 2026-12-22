@@ -23,7 +23,6 @@ class Footer extends Base {
             'layout' => [ 
                 'footer_copyright', 
                 'footer_copyright_name', 
-                'footer_copyright_schema', 
                 'footer_display_sidebars', 
                 'footer_display_socket', 
                 'footer_grid_gap', 

@@ -15,7 +15,7 @@ class Shop extends \Views\Base {
     protected function set_properties() {
         $this->type         = 'product_archive';
         $this->properties   = apply_filters( 'waterfall_catalog_properties', [
-            'woocommerce' => ['header_disable', 'header_align', 'header_breadcrumbs', 'header_height', 'header_position', 'header_width', 'sidebar_position' ]                                     
+            'woocommerce' => ['header_disable', 'header_align', 'header_breadcrumbs', 'header_height', 'header_width', 'sidebar_position' ]                                     
         ] );
     }
 

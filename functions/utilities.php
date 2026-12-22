@@ -511,6 +511,35 @@ function wf_get_post_types($simple = false, $available = false)
 }
 
 /**
+ * The maximum length of the names of post types and taxonomies in WordPress
+ */
+const WF_TYPE_SLUG_MAX_LENGTH = ['post_types' => 20, 'taxonomies' => 32];
+
+/**
+ * Returns the slugs of the custom post types and taxonomies in the options of Waterfall that are too long to be registered
+ *
+ * @return array The slugs, as slug => maximum length
+ */
+function wf_get_invalid_type_slugs()
+{
+    $invalid = [];
+
+    foreach (WF_TYPE_SLUG_MAX_LENGTH as $type => $max) {
+        $types = wf_get_data('options', $type);
+
+        foreach (is_array($types) ? $types : [] as $arg) {
+            $slug = isset($arg['slug']) && is_string($arg['slug']) ? sanitize_title($arg['slug']) : '';
+
+            if (strlen($slug) > $max) {
+                $invalid[$slug] = $max;
+            }
+        }
+    }
+
+    return $invalid;
+}
+
+/**
  * Retrieves a custom type saved in the options of waterfall
  * 
  * @param string $type The type, accepts post_types or taxonomies
@@ -538,6 +567,11 @@ function wf_get_type_args_from_options($type = '')
         }
 
         $slug = sanitize_title($arg['slug']);
+
+        // WordPress does not register post types and taxonomies with longer names, see wf_get_invalid_type_slugs()
+        if (strlen($slug) > WF_TYPE_SLUG_MAX_LENGTH[$type]) {
+            continue;
+        }
         $default_args = [
             'singular'  => $arg['singular'],
             'plural'    => $arg['plural'],

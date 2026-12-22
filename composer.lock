@@ -12,12 +12,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/makeitworkpress/wp-components.git",
-                "reference": "c07f294bd7472ee1cfdc5503a6c619796007fc79"
+                "reference": "4ff7d17117b57eafcdbe77f4af4a9d0c54cdb385"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/makeitworkpress/wp-components/zipball/c07f294bd7472ee1cfdc5503a6c619796007fc79",
-                "reference": "c07f294bd7472ee1cfdc5503a6c619796007fc79",
+                "url": "https://api.github.com/repos/makeitworkpress/wp-components/zipball/4ff7d17117b57eafcdbe77f4af4a9d0c54cdb385",
+                "reference": "4ff7d17117b57eafcdbe77f4af4a9d0c54cdb385",
                 "shasum": ""
             },
             "require": {
@@ -46,7 +46,7 @@
                 "source": "https://github.com/makeitworkpress/wp-components/tree/master",
                 "issues": "https://github.com/makeitworkpress/wp-components/issues"
             },
-            "time": "2026-12-22T13:10:08+00:00"
+            "time": "2026-12-22T15:22:38+00:00"
         },
         {
             "name": "makeitworkpress/wp-config",
